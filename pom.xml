@@ -36,6 +36,13 @@
 
   <build>
     <finalName>ROOT</finalName>
+    <!-- El script de la base va dentro de la app: InicializadorBD lo usa si la base está vacía -->
+    <resources>
+      <resource>
+        <directory>database</directory>
+        <includes><include>bd_licoreria_bb.sql</include></includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

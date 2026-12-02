@@ -58,10 +58,10 @@ Abre http://localhost:8080. Docker levanta MySQL con el esquema y datos de ejemp
 
 ### Publicarla
 
-`render.yaml` la despliega en Render (plan gratuito, Docker). MySQL va aparte, por ejemplo en Aiven gratis: se carga `database/` en una base `BD_LICORERIA_BB` y en Render se completan `DB_URL`, `DB_USER` y `DB_PASSWORD`. La URL debe pedir SSL:
+`render.yaml` la despliega en Render (plan gratuito, Docker). MySQL va aparte, por ejemplo en Aiven gratis. No hace falta cargar el script a mano: al arrancar, si la base de `DB_URL` está vacía, la app crea sola las tablas, el procedimiento y los datos de ejemplo (`utils/InicializadorBD.java`). En Render solo se completan `DB_URL`, `DB_USER` y `DB_PASSWORD`; la URL debe pedir SSL:
 
 ```
-jdbc:mysql://HOST:PUERTO/BD_LICORERIA_BB?sslMode=REQUIRED&serverTimezone=America/Lima&characterEncoding=UTF-8
+jdbc:mysql://HOST:PUERTO/defaultdb?sslMode=REQUIRED&serverTimezone=America/Lima&characterEncoding=UTF-8
 ```
 
 ## Mejoras de 2026

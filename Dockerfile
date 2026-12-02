@@ -4,6 +4,7 @@ WORKDIR /src
 COPY pom.xml .
 RUN mvn -q dependency:go-offline
 COPY src ./src
+COPY database ./database
 RUN mvn -q package -DskipTests
 
 # 2) Lo despliega en Tomcat 10.1 (Jakarta EE)
