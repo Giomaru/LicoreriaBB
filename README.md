@@ -1,4 +1,4 @@
-# 🍷 Licorería BB
+# 🍷 Licorería Big Bang (BB)
 
 Tienda online de licores con delivery en Lima Norte: catálogo por categorías, carrito de compras, ventas con distrito de entrega y método de pago, y un panel de administración con mantenimientos y reportes.
 
