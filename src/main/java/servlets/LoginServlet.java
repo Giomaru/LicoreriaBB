@@ -33,6 +33,8 @@ public class LoginServlet extends HttpServlet {
 		System.out.println("Entro al Servlet del Login del Usuario");
 
 		String accion = request.getParameter("btnAccion");
+		// Sin acción (URL escrita a mano, formulario incompleto): se vuelve a la página en vez de caer con error 500.
+		if (accion == null) { response.sendRedirect("login.jsp"); return; }
 		System.out.println("Opcion seleccionada en el boton: " + accion);
 
 		switch (accion) {
@@ -80,12 +82,15 @@ public class LoginServlet extends HttpServlet {
 			request.getSession().setAttribute("u", u); // el atributo esta a nivel de sesion
 			
 			// Configura el tipo de usuario en función del rol
-			if (u.getTipo() == 2) {
-			    u.setTipo(2); // Cliente
-			    request.getRequestDispatcher("Index.jsp").forward(request, response);
-			} else if (u.getTipo() == 1) {
-			    u.setTipo(1); // Administrador
-			    request.getRequestDispatcher("Menuadministrador.jsp").forward(request, response);
+			// Redirección (no forward): recargar la página no reenvía la contraseña.
+			// "siguiente" permite volver al checkout; solo se aceptan rutas locales.
+			String siguiente = request.getParameter("siguiente");
+			if (u.getTipo() == 1) {
+			    response.sendRedirect("Menuadministrador.jsp");
+			} else if (siguiente != null && siguiente.matches("[A-Za-z]+(\\.jsp)?")) {
+			    response.sendRedirect(siguiente);
+			} else {
+			    response.sendRedirect("Index.jsp");
 			}
 			
 			
@@ -134,7 +139,7 @@ public class LoginServlet extends HttpServlet {
 		        // Registro exitoso, redirigir a una página de éxito o mostrar un mensaje de éxito.
 		    	boolean registroExitoso = true;
 		    	request.getSession().setAttribute("registroExitoso", registroExitoso);
-		    	response.sendRedirect("Index.jsp");
+		    	response.sendRedirect("login.jsp?registrado=1");
 		    } else {
 		        // Ocurrió un error durante el registro, mostrar un mensaje de error.
 		    	 request.getSession().setAttribute("mensaje", "<div class='alert alert-danger' role='alert'>\r\n"

@@ -1,0 +1,56 @@
+<%@ page pageEncoding="UTF-8" %><%@ include file="/WEB-INF/jspf/utilidades.jspf" %><%
+	/* Marco del panel. Antes de incluirlo, la página define:
+	     String titulo        → título de la barra superior
+	     String seccionAdmin  → resumen | productos | usuarios | distritos | pedidos | reporte-productos
+	   FiltroAdmin ya garantizó que hay un administrador con sesión. */
+	Usuario admin = (Usuario) session.getAttribute("u");
+	String iniciales = (admin.getNombre().isEmpty() ? "A" : admin.getNombre().substring(0, 1))
+			+ (admin.getApellidoPat() == null || admin.getApellidoPat().isEmpty() ? "" : admin.getApellidoPat().substring(0, 1));
+	String[][] menuAdmin = {
+		{ "resumen", "Menuadministrador.jsp", "panel", "Resumen", "General" },
+		{ "productos", "manteProductos.jsp", "botella", "Productos", "Mantenimientos" },
+		{ "usuarios", "manteUsuarios.jsp", "usuarios", "Usuarios", "" },
+		{ "distritos", "manteDistritos.jsp", "mapa", "Distritos de delivery", "" },
+		{ "pedidos", "reportPedidos.jsp", "recibo", "Pedidos", "Reportes" },
+		{ "reporte-productos", "reportProductos.jsp", "grafico", "Ventas por producto", "" },
+	};
+%><!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex">
+	<title><%= esc(titulo) %> · Panel Big Bang</title>
+	<link rel="icon" href="imagenes/LOGOLICO.png">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/app.css?v=2">
+</head>
+<body>
+<div class="panel" id="panel">
+	<aside class="lateral" id="lateral" aria-label="Menú del panel">
+		<a class="logo" href="Menuadministrador.jsp"><b>BB</b><span>Big Bang<small>Panel de gestión</small></span></a>
+		<nav>
+			<% for (String[] item : menuAdmin) { %>
+				<% if (!item[4].isEmpty()) { %><h4><%= item[4] %></h4><% } %>
+				<a href="<%= item[1] %>" <%= item[0].equals(seccionAdmin) ? "aria-current='page'" : "" %>><%= icono(item[2]) %> <%= item[3] %></a>
+			<% } %>
+		</nav>
+		<nav class="abajo">
+			<a href="Index.jsp"><%= icono("tienda") %> Ver la tienda</a>
+			<a href="crudUsu?btnAccion=logout"><%= icono("salir") %> Cerrar sesión</a>
+		</nav>
+	</aside>
+	<div class="velo" data-cerrar-menu></div>
+
+	<div class="panel-cuerpo">
+		<header class="panel-barra">
+			<button class="btn btn-claro btn-icono boton-menu" type="button" data-abrir-menu aria-controls="lateral" aria-label="Abrir menú"><%= icono("menu") %></button>
+			<h1><%= esc(titulo) %></h1>
+			<div class="usuario">
+				<span class="texto-usuario"><%= esc(admin.getNombre()) %></span>
+				<span class="avatar" aria-hidden="true"><%= esc(iniciales.toUpperCase()) %></span>
+			</div>
+		</header>
+		<main class="panel-contenido" id="contenido">

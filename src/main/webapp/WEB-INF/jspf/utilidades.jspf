@@ -1,0 +1,107 @@
+<%@ page pageEncoding="UTF-8" import="java.util.*,model.*" %><%!
+	/* Funciones compartidas por todas las páginas (se incluye una sola vez por página). */
+
+	/** Escapa texto para HTML: evita que un nombre con < o " rompa la página o inyecte código. */
+	static String esc(Object valor) {
+		if (valor == null) return "";
+		String s = String.valueOf(valor);
+		StringBuilder out = new StringBuilder(s.length() + 16);
+		for (char c : s.toCharArray()) {
+			switch (c) {
+			case '<': out.append("&lt;"); break;
+			case '>': out.append("&gt;"); break;
+			case '&': out.append("&amp;"); break;
+			case '"': out.append("&quot;"); break;
+			case '\'': out.append("&#39;"); break;
+			default: out.append(c);
+			}
+		}
+		return out.toString();
+	}
+
+	/** Precio en soles: S/ 1,234.50 */
+	static String soles(double valor) {
+		return String.format(Locale.US, "S/ %,.2f", valor);
+	}
+
+	/** Los productos con foto tienen PRO<id>.jpg; los nuevos usan la silueta PRO0.jpg. */
+	static String foto(int idProducto) {
+		return "productos/PRO" + (idProducto > 105 ? 0 : idProducto) + ".jpg";
+	}
+
+	static final String[][] CATEGORIAS = {
+		{ "listarVino", "Vinos", "cat-vino.jpg", "Tintos, blancos y espumantes" },
+		{ "listarWhisky", "Whisky", "cat-whisky.jpg", "Escoceses, bourbon y más" },
+		{ "listarTequila", "Tequila", "cat-tequila.jpg", "Blancos y reposados" },
+		{ "listarRon", "Ron", "cat-ron.jpg", "Añejos y para cócteles" },
+		{ "listarChampange", "Champagne", "cat-champagne.jpg", "Para celebrar" },
+		{ "listarVodka", "Vodka", "cat-vodka.jpg", "Puros y saborizados" },
+		{ "listarGin", "Gin", "cat-gin.jpg", "Para tu gin tonic" },
+		{ "listarPisco", "Pisco", "cat-pisco.jpg", "Lo mejor del Perú" },
+		{ "listarOtros", "Otros licores", "cat-otros.jpg", "Cremas, licores y más" },
+	};
+
+	/** Nombre de la categoría por su id (1 = Vino … 9 = Otros licores). */
+	static String nombreCategoria(int id) {
+		String[] nombres = { "Vino", "Whisky", "Tequila", "Ron", "Champagne", "Vodka", "Gin", "Pisco", "Otros licores" };
+		return id >= 1 && id <= nombres.length ? nombres[id - 1] : "Sin categoría";
+	}
+
+	/** Íconos SVG en línea (trazo de 24px), sin depender de ninguna librería externa. */
+	static final Map<String, String> ICONOS = new HashMap<>();
+	static {
+		ICONOS.put("buscar", "<circle cx='11' cy='11' r='7'/><path d='m20 20-3.5-3.5'/>");
+		ICONOS.put("usuario", "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 4-6 8-6s8 2 8 6'/>");
+		ICONOS.put("carrito", "<path d='M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6'/><circle cx='10' cy='20' r='1.4'/><circle cx='17' cy='20' r='1.4'/>");
+		ICONOS.put("ubicacion", "<path d='M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z'/><circle cx='12' cy='9' r='2.5'/>");
+		ICONOS.put("salir", "<path d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3'/><path d='M10 8l-4 4 4 4M6 12h10'/>");
+		ICONOS.put("panel", "<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>");
+		ICONOS.put("camion", "<path d='M3 6h11v10H3zM14 10h4l3 3v3h-7'/><circle cx='7' cy='17.5' r='1.8'/><circle cx='17' cy='17.5' r='1.8'/>");
+		ICONOS.put("reloj", "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>");
+		ICONOS.put("escudo", "<path d='M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z'/><path d='m9 12 2 2 4-4'/>");
+		ICONOS.put("tienda", "<path d='M4 9V20h16V9M3 9l2-5h14l2 5M3 9h18M9 20v-6h6v6'/>");
+		ICONOS.put("botella", "<path d='M10 2h4v4l1.5 3V20a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V9L10 6Z'/><path d='M8.5 12h7'/>");
+		ICONOS.put("usuarios", "<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5'/><path d='M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.4 3.5 5.2'/>");
+		ICONOS.put("mapa", "<path d='m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14'/>");
+		ICONOS.put("grafico", "<path d='M4 20V10M10 20V4M16 20v-7M21 20H3'/>");
+		ICONOS.put("recibo", "<path d='M6 2h12v20l-3-2-3 2-3-2-3 2V2Z'/><path d='M9 7h6M9 11h6M9 15h4'/>");
+		ICONOS.put("menu", "<path d='M4 7h16M4 12h16M4 17h16'/>");
+		ICONOS.put("cerrar", "<path d='M6 6l12 12M18 6 6 18'/>");
+		ICONOS.put("mas", "<path d='M12 5v14M5 12h14'/>");
+		ICONOS.put("editar", "<path d='M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4'/>");
+		ICONOS.put("eliminar", "<path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/>");
+		ICONOS.put("check", "<path d='m5 12 5 5 9-10'/>");
+		ICONOS.put("flecha", "<path d='M5 12h14M13 6l6 6-6 6'/>");
+		ICONOS.put("atras", "<path d='M19 12H5M11 6l-6 6 6 6'/>");
+		ICONOS.put("imprimir", "<path d='M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2'/><path d='M7 14h10v7H7z'/>");
+		ICONOS.put("tarjeta", "<rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 10h18M7 15h4'/>");
+		ICONOS.put("billete", "<rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2.5'/><path d='M6 9v.01M18 15v.01'/>");
+		ICONOS.put("alerta", "<path d='M12 3 2 20h20L12 3Z'/><path d='M12 10v4M12 17v.01'/>");
+		ICONOS.put("caja", "<path d='M21 8 12 3 3 8v8l9 5 9-5V8Z'/><path d='m3 8 9 5 9-5M12 13v8'/>");
+		ICONOS.put("dinero", "<path d='M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'/>");
+		ICONOS.put("telefono", "<path d='M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z'/>");
+		ICONOS.put("instagram", "<rect x='3' y='3' width='18' height='18' rx='5'/><circle cx='12' cy='12' r='4'/><path d='M17.5 6.5v.01'/>");
+		ICONOS.put("facebook", "<path d='M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v7h4v-7h3l1-4h-4V8Z'/>");
+		ICONOS.put("tiktok", "<path d='M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 3 2.5 5 6 5'/>");
+	}
+
+	static String icono(String nombre) {
+		return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"
+				+ ICONOS.getOrDefault(nombre, "") + "</svg>";
+	}
+
+	/** Unidades en el carrito de la sesión, para el número sobre el ícono. */
+	@SuppressWarnings("unchecked")
+	static int unidadesEnCarrito(jakarta.servlet.http.HttpSession sesion) {
+		Object c = sesion == null ? null : sesion.getAttribute("carrito");
+		int total = 0;
+		if (c instanceof List) for (Carrito item : (List<Carrito>) c) total += item.getCantidad();
+		return total;
+	}
+
+	/** ¿Existe este archivo dentro de la aplicación? Sirve para usar las fotos opcionales solo si ya están. */
+	static boolean existe(jakarta.servlet.ServletContext app, String ruta) {
+		String real = app.getRealPath(ruta);
+		return real != null && new java.io.File(real).isFile();
+	}
+%>

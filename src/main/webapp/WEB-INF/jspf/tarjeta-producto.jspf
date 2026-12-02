@@ -1,0 +1,23 @@
+<%@ page pageEncoding="UTF-8" %><%-- Tarjeta de un producto. Espera una variable Producto p en el bucle que la incluye. --%>
+<article class="producto" data-precio="<%= p.getPrecio() %>" data-nombre="<%= esc(p.getMarca_prod()) %>">
+	<div class="foto">
+		<img src="<%= foto(p.getId_producto()) %>" alt="<%= esc(p.getMarca_prod() + " " + p.getDescripcion()) %>" loading="lazy" width="500" height="500">
+		<% if (p.getStock() <= 0) { %><span class="chip chip-gris">Agotado</span><% } else if (p.getStock() <= 10) { %><span class="chip chip-alerta">Últimas unidades</span><% } %>
+	</div>
+	<div class="cuerpo">
+		<span class="categoria"><%= esc(p.getCategoria()) %></span>
+		<h3><a href="catalogo?btnAccion=buscarIDS&id=<%= p.getId_producto() %>"><%= esc(p.getMarca_prod()) %></a></h3>
+		<p class="descripcion"><%= esc(p.getDescripcion()) %></p>
+		<div class="pie">
+			<span class="precio"><%= soles(p.getPrecio()) %></span>
+			<% if (p.getStock() > 0) { %>
+			<form action="catalogo" method="post">
+				<input type="hidden" name="btnAccion" value="anadirProductos">
+				<input type="hidden" name="id" value="<%= p.getId_producto() %>">
+				<input type="hidden" name="cantidad" value="1">
+				<button class="btn btn-primario btn-icono" type="submit" aria-label="Agregar <%= esc(p.getMarca_prod()) %> al carrito" title="Agregar al carrito"><%= icono("carrito") %></button>
+			</form>
+			<% } %>
+		</div>
+	</div>
+</article>

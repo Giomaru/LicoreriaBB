@@ -1,160 +1,67 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.*"%>
-<%@page import="java.util.ArrayList"%>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Reporte Pedidos</title>
-		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
-		<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        
-        
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-                
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div id="ingresado1">
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="nav-item active">
-	                <a class="nav-link" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-	            <span class="sr-only"></span>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
-		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-	
-	<div class="reporte" id="reporte">
-		<div class="partereporte">
-			<h2 >REPORTE DE PEDIDOS</h2>
-			
-			<form action="pedido" method="post">
-
-				<div class="fechas">
-					<label for="desde">DESDE:</label> 
-					<input type="date" id="desde" name="desde"> 
-					<label for="hasta">HASTA:</label> 
-					<input type="date" id="hasta" name="hasta">
-				</div>
-				<div class="botonesrep">
-
-					<button class="botonesreporte" id="consultar" type="submit" name="accion"
-							value="reporte">CONSULTAR</button>
-					<button class="botonesreporte" id="imprime" type="submit" name="accion"
-							value="reporte">IMPRIMIR PDF</button>
-				</div>
-			</form>
-
-			<div class="container mt-3">
-
-				<table class="table table-hover">
-					<thead>
-						<tr>
-							<th style="width: 5%; text-align: center;">Código</th>
-							<th style="width: 15%; text-align: left;">Cliente</th>
-							<th style="width: 15%; text-align: left;">Direccion Cliente</th>
-							<th style="width: 15%; text-align: left;">Nombre Producto</th>
-							<th style="width: 5%; text-align: center;">Cantidad</th>
-							<th style="width: 5%; text-align: right;">Precio</th>
-							<th style="width: 10%; text-align: right;">Subtotal</th>
-							<th style="width: 10%; text-align: center;">Estado</th>
-						</tr>
-					</thead>
-					<tbody>
-						<%--
-						ArrayList<Pedido> listado = (ArrayList<Pedido>) request.getAttribute("listado");
-
-						if (listado != null) {
-							for (Pedido p : listado) {
-						--%>
-						<%--
-						<tr>
-							<td style="text-align: center;"><%=p.getIdPed()%></td>
-							<td><%=p.getNombreCliente()%></td>
-							<td><%=p.getDireccionCliente()%></td>
-							<td><%=p.getNombreProducto()%></td>
-							<td style="text-align: center;"><%=p.getCantidad()%></td>
-							<td style="text-align: right;"><%=p.getPrecio()%></td>
-							<td style="text-align: right;"><%=p.getSubtotal()%></td>
-							<td style="text-align: center;"><%=p.getEstadoPedido()%></td>
-						</tr>
-						<%
-						}
-						}
-						--%>
-					</tbody>
-				</table>
-			</div>
-
-			<!--table-->
-			<!-- Tu tabla de reporte aquí -->
-			<!--/table-->
-		</div>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionReporte" %><%
+	String titulo = "Pedidos";
+	String seccionAdmin = "pedidos";
+	java.sql.Date desde = null, hasta = null;
+	try { if (request.getParameter("desde") != null && !request.getParameter("desde").isEmpty()) desde = java.sql.Date.valueOf(request.getParameter("desde")); } catch (IllegalArgumentException e) { }
+	try { if (request.getParameter("hasta") != null && !request.getParameter("hasta").isEmpty()) hasta = java.sql.Date.valueOf(request.getParameter("hasta")); } catch (IllegalArgumentException e) { }
+	ArrayList<ResumenPedido> pedidos = new GestionReporte().pedidos(desde, hasta);
+	double total = 0;
+	int unidades = 0;
+	for (ResumenPedido r : pedidos) { total += r.getTotal(); unidades += r.getUnidades(); }
+	double ticket = pedidos.isEmpty() ? 0 : total / pedidos.size();
+%><%@ include file="/WEB-INF/jspf/panel-cabecera.jspf" %>
+<div class="panel-encabezado">
+	<div>
+		<h2>Reporte de pedidos</h2>
+		<p><%= desde == null && hasta == null ? "Todos los pedidos registrados." : "Pedidos " + (desde != null ? "desde el " + desde : "") + (hasta != null ? " hasta el " + hasta : "") + "." %></p>
 	</div>
-
-
-	<div class="regreso3">
-		<a href="Menuadministrador.jsp">
-			<button class="view-more-button">REGRESAR</button>
-		</a>
+	<div class="herramientas no-imprimir">
+		<button class="btn btn-claro" type="button" data-csv="tabla-pedidos" data-archivo="pedidos-big-bang.csv"><%= icono("recibo") %> Descargar CSV</button>
+		<button class="btn btn-oscuro" type="button" data-imprimir><%= icono("imprimir") %> Imprimir</button>
 	</div>
+</div>
 
-<footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
-		</div>
+<form class="tarjeta tarjeta-cuerpo filtros no-imprimir" method="get" action="reportPedidos.jsp" style="margin-bottom: 18px">
+	<div class="campo"><label for="desde">Desde</label><input type="date" id="desde" name="desde" value="<%= desde == null ? "" : desde %>"></div>
+	<div class="campo"><label for="hasta">Hasta</label><input type="date" id="hasta" name="hasta" value="<%= hasta == null ? "" : hasta %>"></div>
+	<button class="btn btn-primario" type="submit"><%= icono("buscar") %> Consultar</button>
+	<% if (desde != null || hasta != null) { %><a class="btn btn-fantasma" href="reportPedidos.jsp">Quitar filtro</a><% } %>
+</form>
 
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-</footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+<section class="kpis">
+	<div class="kpi"><span><%= icono("recibo") %> Pedidos</span><strong><%= pedidos.size() %></strong></div>
+	<div class="kpi"><span><%= icono("dinero") %> Total vendido</span><strong><%= soles(total) %></strong></div>
+	<div class="kpi"><span><%= icono("caja") %> Unidades</span><strong><%= unidades %></strong></div>
+	<div class="kpi"><span><%= icono("grafico") %> Ticket promedio</span><strong><%= soles(ticket) %></strong></div>
+</section>
+
+<section class="tarjeta">
+	<div class="tarjeta-cabeza">
+		<h2>Detalle</h2>
+		<label class="buscador no-imprimir"><%= icono("buscar") %><span class="sr-only">Buscar</span><input type="search" data-filtrar="tabla-pedidos" placeholder="Buscar cliente o distrito…"></label>
+	</div>
+	<div class="tabla-envoltura">
+		<table class="tabla apilable" id="tabla-pedidos">
+			<thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Celular</th><th>Entrega</th><th>Pago</th><th class="num">Unid.</th><th class="num">Total</th></tr></thead>
+			<tbody>
+			<% if (pedidos.isEmpty()) { %><tr class="vacia"><td colspan="8" class="sin-datos">No hay pedidos en este rango de fechas.</td></tr><% } %>
+			<% for (ResumenPedido r : pedidos) { boolean retiro = r.getObservaciones() != null && r.getObservaciones().startsWith("[Retiro en tienda]"); %>
+				<tr>
+					<td class="principal" data-etiqueta="N.º"><strong>#<%= String.format("%05d", r.getId()) %></strong></td>
+					<td class="fecha" data-etiqueta="Fecha"><%= r.getFecha() %></td>
+					<td data-etiqueta="Cliente"><%= esc(r.getCliente()) %></td>
+					<td data-etiqueta="Celular"><%= esc(r.getCelular()) %></td>
+					<td data-etiqueta="Entrega"><%= retiro ? "Retiro en tienda" : esc(r.getDistrito()) %></td>
+					<td data-etiqueta="Pago"><span class="chip <%= "POS".equals(r.getMetodoPago()) ? "chip-vino" : "chip-gris" %>"><%= "POS".equals(r.getMetodoPago()) ? "POS" : "Efectivo" %></span></td>
+					<td class="num" data-etiqueta="Unidades"><%= r.getUnidades() %></td>
+					<td class="num" data-etiqueta="Total"><strong><%= soles(r.getTotal()) %></strong></td>
+				</tr>
+			<% } %>
+			</tbody>
+			<% if (!pedidos.isEmpty()) { %>
+			<tfoot><tr><td colspan="6">Total</td><td class="num"><%= unidades %></td><td class="num"><%= soles(total) %></td></tr></tfoot>
+			<% } %>
+		</table>
+	</div>
+</section>
+<%@ include file="/WEB-INF/jspf/panel-pie.jspf" %>

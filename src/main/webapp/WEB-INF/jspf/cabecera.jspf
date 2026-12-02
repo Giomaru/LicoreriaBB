@@ -1,0 +1,85 @@
+<%@ page pageEncoding="UTF-8" %><%@ include file="/WEB-INF/jspf/utilidades.jspf" %><%
+	/* Cabecera de la tienda. Antes de incluirla, la página define:
+	     String titulo        → texto de la pestaña
+	     String seccionActual → acción de categoría marcada en el menú (puede ser null) */
+	Usuario sesionUsuario = (Usuario) session.getAttribute("u");
+	int unidadesCarrito = unidadesEnCarrito(session);
+	String toast = (String) session.getAttribute("toast");
+	if (toast != null) session.removeAttribute("toast");
+	String busquedaActual = request.getAttribute("busqueda") == null ? "" : (String) request.getAttribute("busqueda");
+%><!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title><%= esc(titulo) %> · Licorería Big Bang</title>
+	<meta name="description" content="Licorería Big Bang: vinos, whisky, pisco y más con delivery en Lima. Proyecto de portafolio en Java (Servlets, JSP y MySQL).">
+	<meta name="theme-color" content="#1b1714">
+	<link rel="icon" href="imagenes/LOGOLICO.png">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/app.css?v=2">
+</head>
+<body>
+	<a class="sr-only" href="#contenido">Saltar al contenido</a>
+	<div class="franja"><strong>+18</strong> · Delivery en Lima de 12:00 p. m. a 10:00 p. m. · Pago con POS o efectivo</div>
+
+	<header class="cabecera">
+		<div class="contenedor cabecera-fila">
+			<a class="marca" href="Index.jsp" aria-label="Licorería Big Bang, inicio">
+				<img src="imagenes/LOGOLICO.png" alt="Licorería Big Bang" width="71" height="46">
+			</a>
+
+			<form class="buscador" action="catalogo" method="get" role="search">
+				<input type="hidden" name="btnAccion" value="buscar">
+				<%= icono("buscar") %>
+				<input type="search" name="q" value="<%= esc(busquedaActual) %>" placeholder="Busca whisky, pisco, Johnnie Walker…" aria-label="Buscar productos" maxlength="60">
+			</form>
+
+			<nav class="acciones" aria-label="Cuenta y carrito">
+				<a class="accion" href="locales.jsp"><%= icono("ubicacion") %><span class="texto">Locales</span></a>
+				<% if (sesionUsuario == null) { %>
+					<a class="accion" href="login.jsp"><%= icono("usuario") %><span class="texto">Ingresar</span></a>
+				<% } else { %>
+					<details class="menu-cuenta">
+						<summary class="accion"><%= icono("usuario") %><span class="texto"><%= esc(sesionUsuario.getNombre()) %></span></summary>
+						<div class="desplegable">
+							<p>Hola,<strong><%= esc(sesionUsuario.getNombre()) %> <%= esc(sesionUsuario.getApellidoPat()) %></strong></p>
+							<% if (sesionUsuario.getTipo() == 1) { %>
+								<a href="Menuadministrador.jsp"><%= icono("panel") %> Panel de administración</a>
+							<% } %>
+							<a href="carritoCompras.jsp"><%= icono("carrito") %> Mi carrito</a>
+							<a href="crudUsu?btnAccion=logout"><%= icono("salir") %> Cerrar sesión</a>
+						</div>
+					</details>
+				<% } %>
+				<a class="accion" href="carritoCompras.jsp" aria-label="Carrito, <%= unidadesCarrito %> productos">
+					<%= icono("carrito") %><span class="texto">Carrito</span>
+					<% if (unidadesCarrito > 0) { %><span class="contador"><%= unidadesCarrito > 99 ? "99+" : unidadesCarrito %></span><% } %>
+				</a>
+			</nav>
+		</div>
+
+		<div class="contenedor buscador-movil">
+			<form class="buscador" action="catalogo" method="get" role="search">
+				<input type="hidden" name="btnAccion" value="buscar">
+				<%= icono("buscar") %>
+				<input type="search" name="q" value="<%= esc(busquedaActual) %>" placeholder="¿Qué estás buscando?" aria-label="Buscar productos" maxlength="60">
+			</form>
+		</div>
+
+		<nav class="categorias-nav" aria-label="Categorías">
+			<ul class="contenedor">
+				<li><a href="catalogo?btnAccion=listarTodo" <%= "listarTodo".equals(seccionActual) ? "aria-current='page'" : "" %>>Todo</a></li>
+				<% for (String[] cat : CATEGORIAS) { %>
+					<li><a href="catalogo?btnAccion=<%= cat[0] %>" <%= cat[0].equals(seccionActual) ? "aria-current='page'" : "" %>><%= cat[1] %></a></li>
+				<% } %>
+				<li><a href="nosotros.jsp" <%= "nosotros".equals(seccionActual) ? "aria-current='page'" : "" %>>Nosotros</a></li>
+			</ul>
+		</nav>
+	</header>
+
+	<% if (toast != null) { %><div class="toast" role="status"><%= icono("check") %> <%= esc(toast) %></div><% } %>
+
+	<main id="contenido">

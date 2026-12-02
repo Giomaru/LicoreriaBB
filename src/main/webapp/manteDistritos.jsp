@@ -1,174 +1,77 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.DistritoDelivery"%>
-<%@page import="mantenimiento.GestionDistritoDelivery"%>
-<%@page import="java.util.ArrayList"%>
-<%@page import="model.Usuario"%>
-<!DOCTYPE html>
-<html>
-<head>
-	<meta charset="UTF-8">
-	<title>Mantenimiento Distritos</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
-	<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        
-        
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-                
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div id="ingresado1">
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="nav-item active">
-	                <a class="nav-link" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-	            <span class="sr-only"></span>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionDistritoDelivery,mantenimiento.GestionReporte" %><%
+	String titulo = "Distritos de delivery";
+	String seccionAdmin = "distritos";
+	// DistritoDeliveryServlet deja el distrito a editar en "d" (btnAccion=q).
+	DistritoDelivery editar = (DistritoDelivery) request.getAttribute("d");
+	boolean editando = editar != null;
+	int codigo = editando ? editar.getIdDistrito() : new GestionReporte().siguienteId("tb_distritos", "id_distrito");
+	ArrayList<DistritoDelivery> listado = new GestionDistritoDelivery().listado();
+	if (listado == null) listado = new ArrayList<>();
+%><%@ include file="/WEB-INF/jspf/panel-cabecera.jspf" %>
+<div class="panel-encabezado">
+	<div>
+		<h2>Distritos de delivery</h2>
+		<p>Zonas donde la tienda entrega. Aparecen como opciones en el formulario de pedido.</p>
+		<% if (!editando) { %><a class="btn btn-primario solo-angosto" href="#formulario"><%= icono("mas") %> Nuevo distrito</a><% } %>
+</div>
+</div>
+${mensaje}
+
+<div class="dos-columnas">
+	<section class="tarjeta<%= editando ? " editando" : "" %>" id="formulario">
+		<div class="tarjeta-cabeza">
+			<h2><%= editando ? "Editar distrito" : "Nuevo distrito" %></h2>
+			<% if (editando) { %><a class="btn btn-fantasma btn-chico" href="manteDistritos.jsp"><%= icono("cerrar") %> Cancelar</a><% } %>
 		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-		
-	<div class="mantenimiento" id="mantenimiento">
-	<h2>MANTENIMIENTO DE DISTRITOS DELIVERY</h2>
-		<div class="partemantenimiento">
-		<main class="container1">
-			<div class="partecontainer1">
-			<section class="container1">
+		<form class="tarjeta-cuerpo rejilla-form" action="crudDistritoDelivery" method="post">
+			<div class="campo">
+				<label for="inputCodigo">Código</label>
+				<input name="txtCodigo" id="inputCodigo" type="number" min="1" value="<%= codigo %>" <%= editando ? "readonly" : "" %> required>
+			</div>
+			<div class="campo"><label for="inputNombreDistrito">Nombre del distrito</label><input name="txtNombre" id="inputNombreDistrito" value="<%= editando ? esc(editar.getNombreDistrito()) : "" %>" required maxlength="60" placeholder="Ej.: Comas"></div>
+			<input type="hidden" name="cboEstado" value="1">
+			<div class="botonera">
+				<% if (editando) { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="actualizar"><%= icono("check") %> Guardar cambios</button>
+					<button class="btn btn-peligro" type="submit" name="btnAccion" value="eliminar" formnovalidate data-confirmar="¿Quitar este distrito de las zonas de delivery?"><%= icono("eliminar") %> Eliminar</button>
+				<% } else { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="registrar"><%= icono("mas") %> Registrar distrito</button>
+				<% } %>
+			</div>
+		</form>
+	</section>
 
-				
-
-				<!-- Formulario -->
-				<form action="crudDistritoDelivery" method="post">
-					<div class="form-group">
-						<label for="inputCodigo">Código del Distrito:</label> <input
-							name="txtCodigo" value="${d.idDistrito}" class="form-control"
-							id="inputCodigo" placeholder="Ingrese Código del Distrito">
-					</div>
-
-					<div class="form-group">
-						<label for="inputDescripcion">Nombre del Distrito:</label> <input
-							name="txtNombre" value="${d.nombreDistrito }"
-							class="form-control" id="inputNombreDistrito"
-							placeholder="Ingrese nombre del distrito">
-					</div>
-
-
-					<div class="form-group">
-						<label for="inputEstado">Estado:</label> <select name="cboEstado"
-							class="form-control" id="exampleFormControlSelect1">
-							<option value='-1'>Seleccione</option>
-							<option value='1'>Activo</option>
-							<option value='2'>Eliminado</option>
-						</select>
-					</div>
-
-
-					<br>
-				<div class="botonesmantenimiento">
-					<button type="submit" name="btnAccion" value="registrar"
-						class="btn btn-primary">Registrar</button>
-					<button  type="submit" name="btnAccion" value="actualizar"
-						class="btn btn-primary">Actualizar</button>
-					<button type="submit" name="btnAccion" value="eliminar"
-						class="btn btn-danger">Eliminar</button>
-					<button  type="submit" name="btnAccion" value="listado"
-						class="btn btn-warning">Listado</button>
-				</div>
-				</form>
-				<br> ${mensaje }
-			</section></div>
-				<div class= "container2">
-				<table class="table">
-
-					<tr>
-						<th>Código del Distrito</th>
-						<th>Nombre del Distrito</th>
+	<section class="tarjeta">
+		<div class="tarjeta-cabeza">
+			<h2>Zonas activas <span class="chip chip-gris" data-contador="tabla-distritos"><%= listado.size() %> registros</span></h2>
+			<div class="herramientas">
+				<label class="buscador"><%= icono("buscar") %><span class="sr-only">Buscar</span><input type="search" data-filtrar="tabla-distritos" placeholder="Buscar distrito…"></label>
+			</div>
+		</div>
+		<div class="tabla-envoltura">
+			<table class="tabla apilable" id="tabla-distritos">
+				<thead><tr><th>Código</th><th>Distrito</th><th class="num">Acciones</th></tr></thead>
+				<tbody>
+				<% if (listado.isEmpty()) { %><tr class="vacia"><td colspan="3" class="sin-datos">No hay distritos activos.</td></tr><% } %>
+				<% for (DistritoDelivery d : listado) { %>
+					<tr class="<%= editando && editar.getIdDistrito() == d.getIdDistrito() ? "seleccionada" : "" %>">
+						<td data-etiqueta="Código"><%= d.getIdDistrito() %></td>
+						<td class="principal"><strong><%= esc(d.getNombreDistrito()) %></strong></td>
+						<td class="acciones-celda">
+							<div class="acciones-fila">
+								<a class="btn btn-claro btn-chico" href="crudDistritoDelivery?btnAccion=q&txtCodigo=<%= d.getIdDistrito() %>#formulario"><%= icono("editar") %><span class="txt">Editar</span></a>
+								<form action="crudDistritoDelivery" method="post" data-confirmar="¿Quitar <%= esc(d.getNombreDistrito()) %> de las zonas de delivery?">
+									<input type="hidden" name="btnAccion" value="eliminar">
+									<input type="hidden" name="txtCodigo" value="<%= d.getIdDistrito() %>">
+									<button class="btn btn-peligro btn-chico btn-icono" type="submit" aria-label="Eliminar <%= esc(d.getNombreDistrito()) %>" title="Eliminar"><%= icono("eliminar") %></button>
+								</form>
+							</div>
+						</td>
 					</tr>
-
-					<%
-					GestionDistritoDelivery gd = new GestionDistritoDelivery();
-					ArrayList<DistritoDelivery> listado = gd.listado();
-
-					if (listado != null) {
-						for (DistritoDelivery d : listado) {
-					%>
-					<tr>
-						<td><%=d.getIdDistrito()%></td>
-						<td><%=d.getNombreDistrito()%></td>
-					</tr>
-					<%
-					}
-					}
-					%>
-
-				</table>
-				</div>
-				</main>
-				</div></div>
-				
-		<div class="regreso3">
-   	 	<a href="Menuadministrador.jsp">
-        <button class="view-more-button">REGRESAR</button>
-    	</a>
+				<% } %>
+				</tbody>
+			</table>
 		</div>
-
- <footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
-		</div>
-
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-    </footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
-<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
-
+	</section>
+</div>
+<%@ include file="/WEB-INF/jspf/panel-pie.jspf" %>

@@ -163,7 +163,8 @@ public class GestionProducto implements ProductoInterface{
 					 int stock = rs.getInt("stock");  
 					 int estado = rs.getInt("estado");
 			 			
-					 p = new Producto(id_categoria, marca_prod, descripcion, precio, stock, estado);
+					 // Antes se creaba sin el id y el formulario de edición mostraba el código 0.
+					 p = new Producto(id_producto, id_categoria, marca_prod, descripcion, precio, stock, estado);
 			}
 			
 		} catch (Exception e) {

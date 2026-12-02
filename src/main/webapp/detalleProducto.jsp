@@ -1,144 +1,68 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.*"%>
-<%@page import="mantenimiento.*"%>
-<%@page import="java.util.ArrayList"%>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Detalle Producto</title>
-    <link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div id="ingresado1">
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="nav-item active">
-	                <a class="nav-link" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-	            <span class="sr-only"></span>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
-		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-    
-    <section class="products-section">
-
-		<!-- Aquí irá la sección de productos -->
-		<div class="cuadros3carta">
-		<%
-		Producto pro = (Producto) request.getAttribute("pro");
-		if (pro != null) {
-		%>
-			<br>
-			<!-- Ejemplo de un producto -->
-			<div class="cuadrocarta3">
-
-				<img class="imagenproducto3" id="traguito3"
-					src="productos/PRO<%=pro.getId_producto()%>.jpg" alt="producto">
-				<div class="cuadrito3">
-					<h2 class="nombre3"><%=pro.getCategoria()%></h2>
-					<h2 class="nombre3"><%=pro.getMarca_prod()%></h2>
-					<p class="descripcion3"><%=pro.getDescripcion()%></p>
-					<p class="stock">Stock: <%=pro.getStock()%> Unidades</p>
-					<br>
-					<h3 class="precio3" id="precio1">
-						S/. <span id="precio"><%= String.format("%.2f", pro.getPrecio()) %></span>
-					</h3>
-					<br>
-					<form action="catalogo" method="post">
-					    <input type="hidden" name="btnAccion" value="añadirProductos">
-					    <input type="hidden" name="id" value="<%=pro.getId_producto()%>">
-					    <div>
-					        <p>Cantidad:</p>
-					        <button class="buttons3" id="decrement" type="button">-</button>
-					        <input class="cant3" type="text" id="quantity" value="0" name="cantidad">
-					        <button class="buttons3" id="increment" type="button">+</button>
-					    </div>
-					    <p>SubTotal: S/. <span id="subtotal">0</span></p>
-					    <div class="buttons3">
-					        <button class="buy-button" type="submit">AGREGAR AL CARRITO</button>
-					    </div>
-					    <br>
-					</form>
-
-				</div>
-			</div>
-			 <%
-					} else {
-						 String mensaje2 = "No se pudo cargar el producto";
-						 %>
-						    <div class="mensajito">
-						        <p><%= mensaje2 %></p>
-						    </div>
-						<%
-					}
-					%>
-			<!-- Se modifica de acuerdo al producto selecionado -->
-		</div>
-
-	</section>
-
-	<div class="regreso2" style="margin-top: 8rem;">
-		<a href="catalogo?btnAccion=listarVino">
-			<button class="view-more-button">REGRESAR</button>
-		</a>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionCatalogo" %><%
+	Producto pro = (Producto) request.getAttribute("pro");
+	if (pro == null && request.getParameter("id") != null) {
+		// Se abrió detalleProducto.jsp directo: se busca igual.
+		try { pro = new GestionCatalogo().buscarIDS(Integer.parseInt(request.getParameter("id"))); } catch (NumberFormatException e) { }
+	}
+	String titulo = pro == null ? "Producto no encontrado" : pro.getMarca_prod() + " " + pro.getDescripcion();
+	String seccionActual = null;
+%><%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
+<div class="contenedor">
+<% if (pro == null) { %>
+	<div class="vacio" style="margin: 40px 0 64px">
+		<%= icono("botella") %>
+		<h2>No encontramos este producto</h2>
+		<p>Puede que ya no esté a la venta. Mira otras opciones en el catálogo.</p>
+		<a class="btn btn-primario" href="catalogo?btnAccion=listarTodo">Ir al catálogo</a>
 	</div>
-	
-<footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
-		</div>
+<% } else {
+	String accionCategoria = "listarTodo";
+	for (String[] cat : CATEGORIAS) if (cat[1].toLowerCase().startsWith(pro.getCategoria().toLowerCase().substring(0, 3))) accionCategoria = cat[0];
+	boolean agotado = pro.getStock() <= 0;
+%>
+	<nav class="migas" aria-label="Estás en">
+		<a href="Index.jsp">Inicio</a> / <a href="catalogo?btnAccion=<%= accionCategoria %>"><%= esc(pro.getCategoria()) %></a> / <span><%= esc(pro.getMarca_prod()) %></span>
+	</nav>
+	<div class="detalle">
+		<div class="detalle-foto"><img src="<%= foto(pro.getId_producto()) %>" alt="<%= esc(pro.getMarca_prod() + " " + pro.getDescripcion()) %>" width="500" height="500"></div>
+		<div>
+			<span class="chip chip-vino"><%= esc(pro.getCategoria()) %></span>
+			<h1><%= esc(pro.getMarca_prod()) %></h1>
+			<p class="descripcion"><%= esc(pro.getDescripcion()) %></p>
+			<p class="precio"><%= soles(pro.getPrecio()) %></p>
+			<p class="disponible<%= agotado ? " agotado" : "" %>">
+				<%= icono(agotado ? "alerta" : "check") %>
+				<%= agotado ? "Agotado por ahora" : pro.getStock() <= 10 ? "¡Quedan solo " + pro.getStock() + " unidades!" : "En stock · " + pro.getStock() + " unidades" %>
+			</p>
 
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-</footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
+			<% if (!agotado) { %>
+			<form class="compra" action="catalogo" method="post">
+				<input type="hidden" name="btnAccion" value="anadirProductos">
+				<input type="hidden" name="id" value="<%= pro.getId_producto() %>">
+				<div class="fila-compra">
+					<div>
+						<span class="etiqueta">Cantidad</span>
+						<div class="cantidad" data-cantidad style="margin-top: 6px">
+							<button type="button" data-menos aria-label="Quitar uno">−</button>
+							<input type="number" name="cantidad" value="1" min="1" max="<%= pro.getStock() %>" inputmode="numeric" aria-label="Cantidad">
+							<button type="button" data-mas aria-label="Agregar uno">+</button>
+						</div>
+					</div>
+					<p class="subtotal">Subtotal<br><strong data-subtotal data-precio="<%= pro.getPrecio() %>"><%= soles(pro.getPrecio()) %></strong></p>
+				</div>
+				<button class="btn btn-primario btn-bloque" type="submit"><%= icono("carrito") %> Agregar al carrito</button>
+			</form>
+			<% } else { %>
+			<a class="btn btn-claro btn-bloque" style="margin-top: 24px" href="catalogo?btnAccion=<%= accionCategoria %>">Ver otros productos de <%= esc(pro.getCategoria()) %></a>
+			<% } %>
+
+			<div class="garantias">
+				<div><%= icono("camion") %> Delivery en Lima Norte de 12:00 p. m. a 10:00 p. m.</div>
+				<div><%= icono("tarjeta") %> Pagas al recibir, con POS o en efectivo.</div>
+				<div><%= icono("escudo") %> Venta solo a mayores de 18 años. Se pide DNI al entregar.</div>
+			</div>
+		</div>
+	</div>
+<% } %>
+</div>
+<%@ include file="/WEB-INF/jspf/pie.jspf" %>

@@ -36,6 +36,8 @@ public class UsuarioServlet extends HttpServlet {
 		System.out.println("Entro al Servlet de Usuario");
 
 		String accion = request.getParameter("btnAccion");
+		// Sin acción (URL escrita a mano, formulario incompleto): se vuelve a la página en vez de caer con error 500.
+		if (accion == null) { response.sendRedirect("manteUsuarios.jsp"); return; }
 		System.out.println("Opcion seleccionada en el boton: " + accion);
 
 		switch (accion) {

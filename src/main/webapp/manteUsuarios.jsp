@@ -1,210 +1,97 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.*"%>
-<%@page import="mantenimiento.*"%>
-<%@page import="java.util.ArrayList"%>
-<!DOCTYPE html>
-<html>
-<head>
-	<meta charset="UTF-8">
-	<title>Mantenimiento Usuarios</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
-	<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        
-        
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div class="ingreso" id="ingresado1">
-        	
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="cerrarsesion">
-	                <a class="botonusu" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionUsuario" %><%
+	String titulo = "Usuarios";
+	String seccionAdmin = "usuarios";
+	// UsuarioServlet deja el usuario a editar en el request como "u". Se lee del request a
+	// propósito: en la sesión también hay una "u" (el administrador conectado).
+	Usuario editar = (Usuario) request.getAttribute("u");
+	boolean editando = editar != null;
+	ArrayList<Usuario> listado = new GestionUsuario().listado();
+	if (listado == null) listado = new ArrayList<>();
+%><%@ include file="/WEB-INF/jspf/panel-cabecera.jspf" %>
+<div class="panel-encabezado">
+	<div>
+		<h2>Usuarios</h2>
+		<p>Clientes y administradores con acceso a la tienda. Eliminar es un borrado lógico: el usuario queda inactivo.</p>
+		<% if (!editando) { %><a class="btn btn-primario solo-angosto" href="#formulario"><%= icono("mas") %> Nuevo usuario</a><% } %>
+</div>
+</div>
+${mensaje}
+
+<div class="dos-columnas">
+	<section class="tarjeta<%= editando ? " editando" : "" %>" id="formulario">
+		<div class="tarjeta-cabeza">
+			<h2><%= editando ? "Editar usuario" : "Nuevo usuario" %></h2>
+			<% if (editando) { %><a class="btn btn-fantasma btn-chico" href="manteUsuarios.jsp"><%= icono("cerrar") %> Cancelar</a><% } %>
 		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-
-<div class="mantenimiento" id="mantenimiento">
-	<h2>MANTENIMIENTO DE USUARIOS</h2>
-		<div class="partemantenimiento">
-		<main class="container1">
-			<div class="partecontainer1">
-			<section class="container1">
-
-				
-
-				<!-- Formulario -->
-				<form action="crudUsuario" method="post">
-									
-					<div class="form-group">
-						<label for="inputCodigo">Código del Usuario:</label> <input
-							name="txtCodigo" value="${u.idUsuario}" class="form-control"
-							id="inputCodigo" placeholder="Ingrese Código del Usuario">
-					</div>
-
-					<div class="form-group">
-						<label for="inputNombre">Nombre del Usuario:</label> <input
-							name="txtNombre" value="${u.nombre}" class="form-control"
-							id="inputNombre" placeholder="Ingrese nombre del usuario">
-					</div>
-
-
-					<div class="form-group">
-						<label for="inputApellidoPaterno">Apellido Paterno:</label> <input
-							name="txtApellidoPat" value="${u.apellidoPat}"
-							class="form-control" id="inputApellidoPaterno"
-							placeholder="Ingrese apellido paterno">
-					</div>
-
-					<div class="form-group">
-						<label for="inputApellidoMaterno">Apellido Materno:</label> <input
-							name="txtApellidoMat" value="${u.apellidoMat}"
-							class="form-control" id="inputApellidoMaterno"
-							placeholder="Ingrese apellido materno">
-					</div>
-
-					<div class="form-group">
-						<label for="inputUsuario">Usuario:</label> <input type="email"
-							name="txtUsuario" value="${u.usuario}" class="form-control"
-							id="inputUsuario" placeholder="Ingrese correo electrónico">
-					</div>
-
-					<div class="form-group">
-						<label for="inputPassword">Contraseña</label> <input
-							type="password" name="txtPassword" value="${u.clave}"
-							class="form-control" id="inputPassword"
-							placeholder="Ingrese clave o contraseña de 8 caracteres">
-					</div>
-					
-					<div class="form-group">
-						<label for="cboTipo">Tipo de Usuario:</label> <select name="cboTipo"
-							class="form-control" id="cboTipo">
-							<option value='-1'>Seleccione</option>
-							<option value='1'>administrador</option>
-							<option value='2'>cliente</option>
-						</select>
-					</div>
-
-					<div class="botonesmantenimiento">
-					<button type="submit" name="btnAccion" value="registrar"
-						class="btn btn-primary">Registrar</button>
-					<button type="submit" name="btnAccion" value="actualizar"
-						class="btn btn-primary">Actualizar</button>
-					<button type="submit" name="btnAccion" value="eliminar"
-						class="btn btn-danger">Eliminar</button>
-					<button type="submit" name="btnAccion" value="listado"
-						class="btn btn-warning">Listado</button>
-					<!-- <button type="submit" name="btnAccion" value="q"
-						class="btn btn-warning">Buscar</button> -->
-					</div>
-				</form>
-				<br> ${mensaje }
-			</section></div>
-				<div class= "container2">
-				<table class="table">
-
-					<tr>
-						<th>Código del Usuario</th>
-						<th>Nombre</th>
-						<th>Apellido Paterno</th>
-						<th>Apellido Materno</th>
-						<th>Usuario</th>
-						<th>Contraseña</th>
-						<th>Tipo de Usuario</th>
-					</tr>
-
-					<%
-					GestionUsuario gu = new GestionUsuario();
-					ArrayList<Usuario> listado = gu.listado();
-
-					if (listado != null) {
-						for (Usuario u : listado) {
-					%>
-					<tr>
-						<td><%=u.getIdUsuario()%></td>
-						<td><%=u.getNombre()%></td>
-						<td><%=u.getApellidoPat()%></td>
-						<td><%=u.getApellidoMat()%></td>
-						<td><%=u.getUsuario()%></td>
-						<td><%=u.getClave()%></td>
-						<td><%=u.getTipo()%></td>
-						
-					</tr>
-					<%
-					}
-					}
-					%>
-
-				</table>
+		<form class="tarjeta-cuerpo rejilla-form" action="crudUsuario" method="post">
+			<% if (editando) { %>
+				<input type="hidden" name="txtCodigo" value="<%= editar.getIdUsuario() %>">
+				<span class="chip chip-vino" style="justify-self: start">Editando el usuario N.º <%= editar.getIdUsuario() %></span>
+			<% } %>
+			<div class="campo"><label for="inputNombre">Nombre</label><input name="txtNombre" id="inputNombre" value="<%= editando ? esc(editar.getNombre()) : "" %>" required maxlength="50"></div>
+			<div class="rejilla-form dos">
+				<div class="campo"><label for="inputApellidoPaterno">Apellido paterno</label><input name="txtApellidoPat" id="inputApellidoPaterno" value="<%= editando ? esc(editar.getApellidoPat()) : "" %>" required maxlength="50"></div>
+				<div class="campo"><label for="inputApellidoMaterno">Apellido materno</label><input name="txtApellidoMat" id="inputApellidoMaterno" value="<%= editando ? esc(editar.getApellidoMat()) : "" %>" required maxlength="50"></div>
+			</div>
+			<div class="campo"><label for="inputUsuario">Correo (usuario)</label><input type="email" name="txtUsuario" id="inputUsuario" value="<%= editando ? esc(editar.getUsuario()) : "" %>" required maxlength="30"></div>
+			<div class="rejilla-form dos">
+				<div class="campo"><label for="inputPassword">Contraseña</label><input type="password" name="txtPassword" id="inputPassword" value="<%= editando ? esc(editar.getClave()) : "" %>" required minlength="8" maxlength="100" autocomplete="new-password"><small>Mínimo 8 caracteres.</small></div>
+				<div class="campo">
+					<label for="cboTipo">Rol</label>
+					<select name="cboTipo" id="cboTipo" required>
+						<option value="2" <%= editando && editar.getTipo() == 2 ? "selected" : "" %>>Cliente</option>
+						<option value="1" <%= editando && editar.getTipo() == 1 ? "selected" : "" %>>Administrador</option>
+					</select>
 				</div>
-				</main>
-				</div></div>
-				
-		<div class="regreso3">
-   	 	<a href="Menuadministrador.jsp">
-        <button class="view-more-button">REGRESAR</button>
-    	</a>
+			</div>
+			<div class="botonera">
+				<% if (editando) { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="actualizar"><%= icono("check") %> Guardar cambios</button>
+					<% if (editar.getIdUsuario() != admin.getIdUsuario()) { %>
+						<button class="btn btn-peligro" type="submit" name="btnAccion" value="eliminar" formnovalidate data-confirmar="¿Desactivar a este usuario? Ya no podrá ingresar."><%= icono("eliminar") %> Eliminar</button>
+					<% } %>
+				<% } else { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="registrar"><%= icono("mas") %> Registrar usuario</button>
+				<% } %>
+			</div>
+		</form>
+	</section>
+
+	<section class="tarjeta">
+		<div class="tarjeta-cabeza">
+			<h2>Usuarios activos <span class="chip chip-gris" data-contador="tabla-usuarios"><%= listado.size() %> registros</span></h2>
+			<div class="herramientas">
+				<label class="buscador"><%= icono("buscar") %><span class="sr-only">Buscar</span><input type="search" data-filtrar="tabla-usuarios" placeholder="Buscar por nombre o correo…"></label>
+			</div>
 		</div>
-
-
-<footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
+		<div class="tabla-envoltura">
+			<table class="tabla apilable" id="tabla-usuarios">
+				<thead><tr><th>N.º</th><th>Nombre</th><th>Correo</th><th>Rol</th><th class="num">Acciones</th></tr></thead>
+				<tbody>
+				<% if (listado.isEmpty()) { %><tr class="vacia"><td colspan="5" class="sin-datos">No hay usuarios activos.</td></tr><% } %>
+				<% for (Usuario u : listado) { boolean soyYo = u.getIdUsuario() == admin.getIdUsuario(); %>
+					<tr class="<%= editando && editar.getIdUsuario() == u.getIdUsuario() ? "seleccionada" : "" %>">
+						<td data-etiqueta="N.º"><%= u.getIdUsuario() %></td>
+						<td class="principal"><strong><%= esc(u.getNombre()) %> <%= esc(u.getApellidoPat()) %> <%= esc(u.getApellidoMat()) %></strong><% if (soyYo) { %> <span class="chip chip-gris">Tú</span><% } %></td>
+						<td data-etiqueta="Correo"><%= esc(u.getUsuario()) %></td>
+						<td data-etiqueta="Rol"><span class="chip <%= u.getTipo() == 1 ? "chip-vino" : "chip-gris" %>"><%= u.getTipo() == 1 ? "Administrador" : "Cliente" %></span></td>
+						<td class="acciones-celda">
+							<div class="acciones-fila">
+								<a class="btn btn-claro btn-chico" href="crudUsuario?btnAccion=q&txtCodigo=<%= u.getIdUsuario() %>#formulario"><%= icono("editar") %><span class="txt">Editar</span></a>
+								<% if (!soyYo) { %>
+								<form action="crudUsuario" method="post" data-confirmar="¿Desactivar a <%= esc(u.getNombre()) %>? Ya no podrá ingresar.">
+									<input type="hidden" name="btnAccion" value="eliminar">
+									<input type="hidden" name="txtCodigo" value="<%= u.getIdUsuario() %>">
+									<button class="btn btn-peligro btn-chico btn-icono" type="submit" aria-label="Eliminar a <%= esc(u.getNombre()) %>" title="Eliminar"><%= icono("eliminar") %></button>
+								</form>
+								<% } %>
+							</div>
+						</td>
+					</tr>
+				<% } %>
+				</tbody>
+			</table>
 		</div>
-
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-</footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
-<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+	</section>
+</div>
+<%@ include file="/WEB-INF/jspf/panel-pie.jspf" %>

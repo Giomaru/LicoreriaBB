@@ -1,154 +1,54 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.*"%>
-<%@page import="java.util.ArrayList"%>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-		<meta charset="UTF-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-		<title>Reporte Productos</title>
-		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
-		<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        
-       
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-                
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div id="ingresado1">
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="nav-item active">
-	                <a class="nav-link" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-	            <span class="sr-only"></span>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
-		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-	
-	<div class="reporte" id="reporte">
-		<div class="partereporte">
-
-			<h2>REPORTE DE PRODUCTOS</h2>
-			<form action="pedido" method="post">
-
-				<div class="botonesrep">
-
-					<button class="botonesreporte" id="consultar" type="submit" name="accion"
-							value="reporte">CONSULTAR</button>
-					<button class="botonesreporte" id="imprime" type="submit" name="accion"
-							value="reporte">IMPRIMIR PDF</button>
-				</div>
-			</form>
-
-			<div class="container mt-3">
-
-				<table class="table table-hover">
-					<thead>
-						<tr>
-							<th style="width: 5%; text-align: center;">Código</th>
-							<th style="width: 15%; text-align: left;">Cliente</th>
-							<th style="width: 15%; text-align: left;">Direccion Cliente</th>
-							<th style="width: 15%; text-align: left;">Nombre Producto</th>
-							<th style="width: 5%; text-align: center;">Cantidad</th>
-							<th style="width: 5%; text-align: right;">Precio</th>
-							<th style="width: 10%; text-align: right;">Subtotal</th>
-							<th style="width: 10%; text-align: center;">Estado</th>
-						</tr>
-					</thead>
-					<tbody>
-						<%--
-						ArrayList<Pedido> listado = (ArrayList<Pedido>) request.getAttribute("listado");
-
-						if (listado != null) {
-							for (Pedido p : listado) {
-						--%>
-						<%--
-						<tr>
-							<td style="text-align: center;"><%=p.getIdPed()%></td>
-							<td><%=p.getNombreCliente()%></td>
-							<td><%=p.getDireccionCliente()%></td>
-							<td><%=p.getNombreProducto()%></td>
-							<td style="text-align: center;"><%=p.getCantidad()%></td>
-							<td style="text-align: right;"><%=p.getPrecio()%></td>
-							<td style="text-align: right;"><%=p.getSubtotal()%></td>
-							<td style="text-align: center;"><%=p.getEstadoPedido()%></td>
-						</tr>
-						<%
-						}
-						}
-						--%>
-					</tbody>
-				</table>
-			</div>
-
-			<!--table-->
-			<!-- Tu tabla de reporte aquí -->
-			<!--/table-->
-		</div>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionReporte" %><%
+	String titulo = "Ventas por producto";
+	String seccionAdmin = "reporte-productos";
+	ArrayList<ResumenProducto> filas = new GestionReporte().productos();
+	double ingresos = 0, valorInventario = 0;
+	int vendidos = 0, stock = 0;
+	for (ResumenProducto r : filas) { ingresos += r.getIngresos(); vendidos += r.getVendidos(); stock += r.getStock(); valorInventario += r.getStock() * r.getPrecio(); }
+%><%@ include file="/WEB-INF/jspf/panel-cabecera.jspf" %>
+<div class="panel-encabezado">
+	<div>
+		<h2>Ventas por producto</h2>
+		<p>Qué se vende más, cuánto deja y cuánto stock queda. Ordenado de más a menos vendido.</p>
 	</div>
-
-
-	<div class="regreso3">
-		<a href="Menuadministrador.jsp">
-			<button class="view-more-button">REGRESAR</button>
-		</a>
+	<div class="herramientas no-imprimir">
+		<button class="btn btn-claro" type="button" data-csv="tabla-ventas" data-archivo="ventas-por-producto.csv"><%= icono("recibo") %> Descargar CSV</button>
+		<button class="btn btn-oscuro" type="button" data-imprimir><%= icono("imprimir") %> Imprimir</button>
 	</div>
+</div>
 
-<footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
-		</div>
+<section class="kpis">
+	<div class="kpi"><span><%= icono("dinero") %> Ingresos</span><strong><%= soles(ingresos) %></strong></div>
+	<div class="kpi"><span><%= icono("caja") %> Unidades vendidas</span><strong><%= vendidos %></strong></div>
+	<div class="kpi"><span><%= icono("botella") %> Unidades en stock</span><strong><%= stock %></strong></div>
+	<div class="kpi"><span><%= icono("grafico") %> Valor del inventario</span><strong><%= soles(valorInventario) %></strong></div>
+</section>
 
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-</footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+<section class="tarjeta">
+	<div class="tarjeta-cabeza">
+		<h2>Inventario y ventas <span class="chip chip-gris" data-contador="tabla-ventas"><%= filas.size() %> registros</span></h2>
+		<label class="buscador no-imprimir"><%= icono("buscar") %><span class="sr-only">Buscar</span><input type="search" data-filtrar="tabla-ventas" placeholder="Buscar producto o categoría…"></label>
+	</div>
+	<div class="tabla-envoltura">
+		<table class="tabla apilable" id="tabla-ventas">
+			<thead><tr><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th class="num">Vendidos</th><th class="num">Ingresos</th></tr></thead>
+			<tbody>
+			<% if (filas.isEmpty()) { %><tr class="vacia"><td colspan="6" class="sin-datos">No hay productos activos.</td></tr><% } %>
+			<% for (ResumenProducto r : filas) { %>
+				<tr>
+					<td class="principal"><div class="producto-celda"><img src="<%= foto(r.getId()) %>" alt="" loading="lazy"><div><strong><%= esc(r.getMarca()) %></strong><small><%= esc(r.getDescripcion()) %></small></div></div></td>
+					<td data-etiqueta="Categoría"><%= esc(r.getCategoria()) %></td>
+					<td class="num" data-etiqueta="Precio"><%= soles(r.getPrecio()) %></td>
+					<td class="num" data-etiqueta="Stock"><span class="chip <%= r.getStock() < 20 ? "chip-alerta" : "chip-exito" %>"><%= r.getStock() %></span></td>
+					<td class="num" data-etiqueta="Vendidos"><%= r.getVendidos() %></td>
+					<td class="num" data-etiqueta="Ingresos"><strong><%= soles(r.getIngresos()) %></strong></td>
+				</tr>
+			<% } %>
+			</tbody>
+			<% if (!filas.isEmpty()) { %>
+			<tfoot><tr><td colspan="3">Total</td><td class="num"><%= stock %></td><td class="num"><%= vendidos %></td><td class="num"><%= soles(ingresos) %></td></tr></tfoot>
+			<% } %>
+		</table>
+	</div>
+</section>
+<%@ include file="/WEB-INF/jspf/panel-pie.jspf" %>

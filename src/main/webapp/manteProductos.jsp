@@ -1,220 +1,100 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@page import="model.*"%>
-<%@page import="mantenimiento.*"%>
-<%@page import="java.util.ArrayList"%>
-<!DOCTYPE html>
-<html>
-<head>
-	<meta charset="UTF-8">
-	<title>Mantenimiento Productos</title>
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
-	<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" type="text/css" href="css/responsive.css">
-</head>
-<body>
-<header class="header">
-        <div class="logo-container">
-        	<a href="Index.jsp">
-            <img  class="logo" src="imagenes/LOGOLICO.jpeg"  alt=" ">
-            </a>
-        </div>
-        
-        
-        <div class="locations-container">
-            <a href="locales.jsp">
-            LOCALES  
-                <img class="location-icon" src="imagenes/ubica.png" alt="">
-                
-            </a>
-        </div>
-        <div class="login-container">
-    	<% if (session.getAttribute("u") != null) { %>
-        	<div id="ingresado1">
-	            <p> <strong> ${u.getNombre() } ${u.apellidoPat } ${u.apellidoMat }</strong></p>
-	            <button class="nav-item active">
-	                <a class="nav-link" href="crudUsu?btnAccion=logout"> Cerrar Sesión</a>
-	            </button>
-	            <span class="sr-only"></span>
-        	</div>
-    	<% } else { %>
-	        <a href="login.jsp" id="ingreso1"> INGRESA O REGÍSTRATE 
-	            <img class="login-icon" src="imagenes/user.png" alt="Ingresar o Registrarse">
-	        </a>
-    	<% } %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="mantenimiento.GestionProducto,mantenimiento.GestionReporte" %><%
+	String titulo = "Productos";
+	String seccionAdmin = "productos";
+	// ProductosServlet deja el producto a editar en "p" (btnAccion=q) y el resultado en "mensaje".
+	Producto editar = (Producto) request.getAttribute("p");
+	boolean editando = editar != null;
+	int codigo = editando ? editar.getId_producto() : new GestionReporte().siguienteId("tb_productos", "id_producto");
+	ArrayList<Producto> listado = new GestionProducto().listado();
+	if (listado == null) listado = new ArrayList<>();
+%><%@ include file="/WEB-INF/jspf/panel-cabecera.jspf" %>
+<div class="panel-encabezado">
+	<div>
+		<h2>Productos</h2>
+		<p>Registra, edita y da de baja productos del catálogo. Los cambios se ven al instante en la tienda.</p>
+		<% if (!editando) { %><a class="btn btn-primario solo-angosto" href="#formulario"><%= icono("mas") %> Nuevo producto</a><% } %>
+</div>
+</div>
+${mensaje}
+
+<div class="dos-columnas">
+	<section class="tarjeta<%= editando ? " editando" : "" %>" id="formulario">
+		<div class="tarjeta-cabeza">
+			<h2><%= editando ? "Editar producto" : "Nuevo producto" %></h2>
+			<% if (editando) { %><a class="btn btn-fantasma btn-chico" href="manteProductos.jsp"><%= icono("cerrar") %> Cancelar</a><% } %>
 		</div>
-        <div class="cart-container">
-            <a href="carritoCompras.jsp">
-                <img class="cart-icon" id="r5" src="imagenes/CAR2.png" alt="Carrito de Compras">
-            </a>
-        </div>
-</header>
-
-<div class="mantenimiento" id="mantenimiento">
-	<h2>MANTENIMIENTO DE PRODUCTOS</h2>
-		<div class="partemantenimiento">
-		<main class="container1">
-			<div class="partecontainer1">
-			<section class="container1">
-
-				
-				<!-- Formulario -->
-				<form action="crudProductos" method="post">
-						<div class="form-group">
-							<label for="inputCodigo">Código del Producto:</label> <input
-								name="txtCodigo" value="${p.id_producto }" class="form-control"
-								id="inputCodigo" placeholder="Ingrese Código">
-						</div>
-						
-						<div class="form-group">
-							<label for="inputCategoria">Categoría:</label> <select
-								name="cboCategoria" class="form-control"
-								id="exampleFormControlSelect1">
-								<option value='-1'>Seleccione</option>
-								<option value='1'>Vino</option>
-								<option value='2'>Whisky</option>
-								<option value='3'>Tequila</option>
-								<option value='4'>Ron</option>
-								<option value='5'>Champange</option>
-								<option value='6'>Vodka</option>
-								<option value='7'>Gin</option>
-								<option value='8'>Pisco</option>
-								<option value='9'>Otros licores</option>
-							</select>
-						</div>
-						
-
-						<div class="form-group">
-							<label for="inputMarcaProd">Marca del Producto:</label> <input
-								name="txtMarca" value="${p.marca_prod }" class="form-control"
-								id="inputMarcaProd"
-								placeholder="Ingrese la marca del producto">
-						</div>
-
-						<div class="form-group">
-							<label for="inputDescripcion">Descripción:</label> <input
-								name="txtDescripcion" value="${p.descripcion }"
-								class="form-control" id="inputDescripcion"
-								placeholder="Ingrese la descripción del producto">
-						</div>
-						
-						
-						<div class="form-group col-md-6">
-							<label for="inputPrecio">Precio:</label> <input type="number"
-								name="txtPrecio" value="${p.precio }" class="form-control"
-								id="inputPrecio" placeholder="0.00" min="0" step="0.01">
-						</div>
-						
-																		
-						<div class="form-group col-md-6">
-							<label for="inputStock">Stock:</label> <input type="number"
-								name="txtStock" value="${p.stock }" class="form-control"
-								id="inputStock" placeholder="0" min="0">
-						</div>
-						
-
-						<div class="form-group col-md-6">
-							<label for="inputEstado">Estado:</label> <select name="cboEstado"
-								class="form-control" id="exampleFormControlSelect1">
-								<option value='-1'>Seleccione</option>
-								<option value='1'>Activo</option>
-								<option value='2'>Eliminado</option>
-							</select>
-						</div>
-
-						<br>
-
-						<button type="submit" name="btnAccion" value="registrar"
-							class="btn btn-primary">Registrar</button>
-						<button type="submit" name="btnAccion" value="actualizar"
-							class="btn btn-primary">Actualizar</button>
-						<button type="submit" name="btnAccion" value="eliminar"
-							class="btn btn-danger">Eliminar</button>
-						<button type="submit" name="btnAccion" value="listado"
-							class="btn btn-warning">Listado</button>
-
-					</form>
-				
-					<br> ${mensaje }
-			</section></div>
-			
-				<div class= "container2">
-				<table class="table">
-
-					<tr>
-						<th>Código del Producto</th>
-						<th>Categoria</th>
-						<th>Marca del Producto</th>
-						<th>Descripción</th>
-						<th>Precio</th>
-						<th>Stock</th>	
-					</tr>
-
-					<%
-					GestionProducto gp = new GestionProducto();
-					ArrayList<Producto> listado = gp.listado();
-
-					if (listado != null) {
-						for (Producto p : listado) {
-					%>
-					<tr>
-						<td><%=p.getId_producto()%></td>
-						<td><%=p.getId_categoria()%></td>
-						<td><%=p.getMarca_prod()%></td>
-						<td><%=p.getDescripcion()%></td>
-						<td><%=p.getPrecio()%></td>
-						<td><%=p.getStock()%></td>
-					</tr>
-					<%
-					}
-					}
-					%>
-
-				</table>
+		<form class="tarjeta-cuerpo rejilla-form" action="crudProductos" method="post">
+			<% if (editando) { %>
+				<div style="display: flex; gap: 12px; align-items: center"><img src="<%= foto(codigo) %>" alt="" style="width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--borde); border-radius: 10px; background: #fff"><span class="chip chip-vino">Editando el código <%= codigo %></span></div>
+			<% } %>
+			<div class="rejilla-form dos">
+				<div class="campo">
+					<label for="inputCodigo">Código</label>
+					<input name="txtCodigo" id="inputCodigo" type="number" min="1" value="<%= codigo %>" <%= editando ? "readonly" : "" %> required>
+					<% if (!editando) { %><small>Sugerido: el siguiente libre.</small><% } %>
 				</div>
-				</main>
-				</div></div>
-				
-		<div class="regreso3">
-   	 	<a href="Menuadministrador.jsp">
-        <button class="view-more-button">REGRESAR</button>
-    	</a>
+				<div class="campo">
+					<label for="cboCategoria">Categoría</label>
+					<select name="cboCategoria" id="cboCategoria" required>
+						<option value="">Elige…</option>
+						<% for (int i = 1; i <= 9; i++) { %>
+							<option value="<%= i %>" <%= editando && editar.getId_categoria() == i ? "selected" : "" %>><%= nombreCategoria(i) %></option>
+						<% } %>
+					</select>
+				</div>
+			</div>
+			<div class="campo"><label for="inputMarca">Marca</label><input name="txtMarca" id="inputMarca" value="<%= editando ? esc(editar.getMarca_prod()) : "" %>" required maxlength="80" placeholder="Ej.: Johnnie Walker"></div>
+			<div class="campo"><label for="inputDescripcion">Descripción</label><input name="txtDescripcion" id="inputDescripcion" value="<%= editando ? esc(editar.getDescripcion()) : "" %>" required maxlength="255" placeholder="Ej.: Black Label botella 750 ml"></div>
+			<div class="rejilla-form dos">
+				<div class="campo"><label for="inputPrecio">Precio (S/)</label><input type="number" name="txtPrecio" id="inputPrecio" value="<%= editando ? editar.getPrecio() : "" %>" min="0.10" step="0.01" required placeholder="0.00"></div>
+				<div class="campo"><label for="inputStock">Stock</label><input type="number" name="txtStock" id="inputStock" value="<%= editando ? editar.getStock() : "" %>" min="0" step="1" required placeholder="0"></div>
+			</div>
+			<input type="hidden" name="cboEstado" value="1">
+			<div class="botonera">
+				<% if (editando) { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="actualizar"><%= icono("check") %> Guardar cambios</button>
+					<button class="btn btn-peligro" type="submit" name="btnAccion" value="eliminar" formnovalidate data-confirmar="¿Dar de baja este producto? Dejará de verse en la tienda."><%= icono("eliminar") %> Eliminar</button>
+				<% } else { %>
+					<button class="btn btn-primario" type="submit" name="btnAccion" value="registrar"><%= icono("mas") %> Registrar producto</button>
+				<% } %>
+			</div>
+		</form>
+	</section>
+
+	<section class="tarjeta">
+		<div class="tarjeta-cabeza">
+			<h2>Catálogo <span class="chip chip-gris" data-contador="tabla-productos"><%= listado.size() %> registros</span></h2>
+			<div class="herramientas">
+				<label class="buscador"><%= icono("buscar") %><span class="sr-only">Buscar</span><input type="search" data-filtrar="tabla-productos" placeholder="Buscar producto…"></label>
+			</div>
 		</div>
-
-
-<footer class="footer">
-        <div class="disclaimer-bar">
-            <p class="disclaimer-text">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</p>
-        </div>
-        <div class="footer-container">
-    		<div class="logofooter">
-    		<a href="Index.jsp">
-        	<img class="logofooter" src="imagenes/LOGOLICO.png" alt=" ">
-        	</a>
-    	</div>
-    	<div class="contact-bar">
-        	<p class="contact-text">CONTÁCTANOS</p>
-        	<p class="contact-info">Atención Delivery: Lima 12:00 pm. a 10:00 pm.</p>
-        	<p class="contact-info">Central Lima: (01) 500 2551</p>
-        	<p class="contact-info">Email: atencionalcliente@bigbang.com.pe</p>
-    	</div>
+		<div class="tabla-envoltura">
+			<table class="tabla apilable" id="tabla-productos">
+				<thead><tr><th class="col-opcional">Cód.</th><th>Producto</th><th class="col-opcional">Categoría</th><th class="num">Precio</th><th class="num">Stock</th><th class="num">Acciones</th></tr></thead>
+				<tbody>
+				<% if (listado.isEmpty()) { %><tr class="vacia"><td colspan="6" class="sin-datos">No hay productos activos.</td></tr><% } %>
+				<% for (Producto p : listado) { %>
+					<tr class="<%= editando && editar.getId_producto() == p.getId_producto() ? "seleccionada" : "" %>">
+						<td class="col-opcional" data-etiqueta="Código"><%= p.getId_producto() %></td>
+						<td class="principal"><div class="producto-celda"><img src="<%= foto(p.getId_producto()) %>" alt="" loading="lazy"><div><strong><%= esc(p.getMarca_prod()) %></strong><small><%= esc(p.getDescripcion()) %></small></div></div></td>
+						<td class="col-opcional" data-etiqueta="Categoría"><%= nombreCategoria(p.getId_categoria()) %></td>
+						<td class="num" data-etiqueta="Precio"><%= soles(p.getPrecio()) %></td>
+						<td class="num" data-etiqueta="Stock"><span class="chip <%= p.getStock() < 20 ? "chip-alerta" : "chip-exito" %>"><%= p.getStock() %></span></td>
+						<td class="acciones-celda">
+							<div class="acciones-fila">
+								<a class="btn btn-claro btn-chico" href="crudProductos?btnAccion=q&id_producto=<%= p.getId_producto() %>#formulario"><%= icono("editar") %><span class="txt">Editar</span></a>
+								<form action="crudProductos" method="post" data-confirmar="¿Dar de baja <%= esc(p.getMarca_prod()) %>? Dejará de verse en la tienda.">
+									<input type="hidden" name="btnAccion" value="eliminar">
+									<input type="hidden" name="txtCodigo" value="<%= p.getId_producto() %>">
+									<button class="btn btn-peligro btn-chico btn-icono" type="submit" aria-label="Eliminar <%= esc(p.getMarca_prod()) %>" title="Eliminar"><%= icono("eliminar") %></button>
+								</form>
+							</div>
+						</td>
+					</tr>
+				<% } %>
+				</tbody>
+			</table>
 		</div>
-
-        <p>
-           SÍGUENOS EN<br/></p>
-           <div class="redes">
-                <a href="https://www.facebook.com/" target="_blank"><img id="r1" src="imagenes/fb.png" alt="" /></a>
-                <a href="https://www.instagram.com/" target="_blank"><img id="r2" src="imagenes/ig.png" alt="" /></a>
-                <a href="https://www.twitter.com/" target="_blank"><img id="r3" src="imagenes/tw.png" alt="" /></a>
-                <a href="https://www.youtube.com/" target="_blank"><img id="r4" src="imagenes/yt.png" alt="" /></a>
-            </div>
-           <p> 
-           © 2023 BigBang.com.pe - Todos los derechos reservados</br>
-        </p>
-</footer>
-</body>
-</html>
-<script src="js/carrusel.js"></script>
-<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js"></script>
+	</section>
+</div>
+<%@ include file="/WEB-INF/jspf/panel-pie.jspf" %>

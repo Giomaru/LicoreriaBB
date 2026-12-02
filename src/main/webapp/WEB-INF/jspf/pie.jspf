@@ -1,0 +1,63 @@
+<%@ page pageEncoding="UTF-8" %>
+	</main>
+
+	<footer class="pie-sitio">
+		<div class="pie-aviso">TOMAR BEBIDAS ALCOHÓLICAS EN EXCESO ES DAÑINO. ESTÁ PROHIBIDA LA VENTA DE ALCOHOL A MENORES DE 18 AÑOS.</div>
+		<div class="contenedor pie-grid">
+			<div class="pie-marca">
+				<strong>Big <span>Bang</span></strong>
+				<p>Licorería con delivery en Lima Norte. Vinos, whisky, pisco y más, a un clic.</p>
+				<div class="redes">
+					<a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><%= icono("instagram") %></a>
+					<a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><%= icono("facebook") %></a>
+					<a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok"><%= icono("tiktok") %></a>
+				</div>
+			</div>
+			<div>
+				<h3>Tienda</h3>
+				<ul>
+					<li><a href="catalogo?btnAccion=listarTodo">Todos los productos</a></li>
+					<li><a href="catalogo?btnAccion=listarVino">Vinos</a></li>
+					<li><a href="catalogo?btnAccion=listarWhisky">Whisky</a></li>
+					<li><a href="catalogo?btnAccion=listarPisco">Pisco</a></li>
+				</ul>
+			</div>
+			<div>
+				<h3>Ayuda</h3>
+				<ul>
+					<li><a href="locales.jsp">Nuestros locales</a></li>
+					<li><a href="nosotros.jsp">Sobre nosotros</a></li>
+					<li><a href="carritoCompras.jsp">Mi carrito</a></li>
+					<li><a href="login.jsp">Mi cuenta</a></li>
+				</ul>
+			</div>
+			<div>
+				<h3>Contacto</h3>
+				<ul>
+					<li>Delivery: 12:00 p. m. – 10:00 p. m.</li>
+					<li>Central: (01) 500 2551</li>
+					<li>atencionalcliente@bigbang.com.pe</li>
+				</ul>
+			</div>
+		</div>
+		<div class="contenedor pie-base">
+			<span>© 2026 Licorería Big Bang · Proyecto de portafolio, negocio ficticio.</span>
+			<span>Java · Servlets · JSP · MySQL</span>
+		</div>
+	</footer>
+
+	<div class="edad" id="aviso-edad" hidden>
+		<div class="edad-caja" role="dialog" aria-modal="true" aria-labelledby="edad-titulo">
+			<img src="imagenes/LOGOLICO.png" alt="">
+			<h2 id="edad-titulo">¿Eres mayor de 18 años?</h2>
+			<p>Para entrar a la tienda tienes que tener la edad legal para comprar alcohol en el Perú.</p>
+			<div class="botones">
+				<button class="btn btn-primario" type="button" data-edad="si">Sí, soy mayor de 18</button>
+				<a class="btn btn-fantasma" href="https://www.google.com/">No, salir</a>
+			</div>
+		</div>
+	</div>
+
+	<script src="js/app.js?v=2"></script>
+</body>
+</html>

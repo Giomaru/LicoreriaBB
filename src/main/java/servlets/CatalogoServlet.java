@@ -1,345 +1,196 @@
 package servlets;
 
+import java.io.IOException;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.ArrayList;
-
+import jakarta.servlet.http.HttpSession;
 import mantenimiento.GestionCatalogo;
-import model.*;
+import model.Carrito;
+import model.Producto;
 
-@WebServlet(name = "catalogo", 
-description = "Controlador para listar catalogo de productos", 
-urlPatterns = {"/catalogo" })
+/**
+ * Catálogo y carrito de la tienda.
+ *
+ * Listados: ?btnAccion=listarVino, listarWhisky… o listarTodo. Todos dejan la
+ * lista en el atributo "productos" para que catalogo.jsp la pinte con un solo
+ * bucle. Búsqueda: ?btnAccion=buscar&q=texto. Detalle: ?btnAccion=buscarIDS&id=N.
+ * Carrito (POST): añadirProductos, actualizarCantidad, eliminarProducto.
+ */
+@WebServlet(name = "catalogo", description = "Catálogo de productos y carrito", urlPatterns = { "/catalogo" })
 public class CatalogoServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-       
-    /**
-     * @see HttpServlet#HttpServlet()
-     */
-    public CatalogoServlet() {
-        super();
-        // TODO Auto-generated constructor stub
-    }
 
-	/**
-	 * @see HttpServlet#service(HttpServletRequest request, HttpServletResponse response)
-	 */
+	/** Acción → [nombre visible, fuente de datos]. El orden es el del menú. */
+	private static final Map<String, Object[]> LISTADOS = new LinkedHashMap<>();
+	static {
+		GestionCatalogo g = new GestionCatalogo();
+		LISTADOS.put("listarTodo", new Object[] { "Todos los productos", (Supplier<ArrayList<Producto>>) g::listaProducto });
+		LISTADOS.put("listarVino", new Object[] { "Vinos", (Supplier<ArrayList<Producto>>) g::listarVino });
+		LISTADOS.put("listarWhisky", new Object[] { "Whisky", (Supplier<ArrayList<Producto>>) g::listarWhisky });
+		LISTADOS.put("listarTequila", new Object[] { "Tequila", (Supplier<ArrayList<Producto>>) g::listarTequila });
+		LISTADOS.put("listarRon", new Object[] { "Ron", (Supplier<ArrayList<Producto>>) g::listarRon });
+		LISTADOS.put("listarChampange", new Object[] { "Champagne", (Supplier<ArrayList<Producto>>) g::listarChampange });
+		LISTADOS.put("listarVodka", new Object[] { "Vodka", (Supplier<ArrayList<Producto>>) g::listarVodka });
+		LISTADOS.put("listarGin", new Object[] { "Gin", (Supplier<ArrayList<Producto>>) g::listarGin });
+		LISTADOS.put("listarPisco", new Object[] { "Pisco", (Supplier<ArrayList<Producto>>) g::listarPisco });
+		LISTADOS.put("listarOtros", new Object[] { "Otros licores", (Supplier<ArrayList<Producto>>) g::listarOtros });
+	}
+
+	@Override
 	protected void service(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Entro al Servlet de Catalogo");
-
+		request.setCharacterEncoding("UTF-8");
 		String accion = request.getParameter("btnAccion");
-		System.out.println("Opcion seleccionada en el boton: " + accion);
+		if (accion == null) accion = "listarTodo";
 
 		switch (accion) {
-		
-		case "listarVino":
-			listarVino(request, response);
+		case "buscar":
+			buscar(request, response);
 			break;
-			
-		case "listarWhisky":
-			listarWhisky(request, response);
-			break;
-			
-		case "listarTequila":
-			listarTequila(request, response);
-			break;
-			
-		case "listarRon":
-			listarRon(request, response);
-			break;
-			
-		case "listarChampange":
-			listarChampange(request, response);
-			break;
-			
-		case "listarVodka":
-			listarVodka(request, response);
-			break;
-			
-		case "listarGin":
-			listarGin(request, response);
-			break;
-			
-		case "listarPisco":
-			listarPisco(request, response);
-			break;
-			
-		case "listarOtros":
-			listarOtros(request, response);
-			break;
-		
 		case "buscarIDS":
-			buscarIDS(request, response);
+			detalle(request, response);
 			break;
-
 		case "añadirProductos":
-			añadirProductos(request, response);
+		case "anadirProductos":
+			anadir(request, response);
 			break;
-			
+		case "actualizarCantidad":
+			actualizarCantidad(request, response);
+			break;
 		case "eliminarProducto":
-            eliminarProductoDelCarrito(request , response);
-            break;
-
-		default:
+			eliminar(request, response);
 			break;
+		default:
+			listar(request, response, LISTADOS.containsKey(accion) ? accion : "listarTodo");
 		}
 	}
 
-	private void eliminarProductoDelCarrito(HttpServletRequest request ,HttpServletResponse response) throws ServletException, IOException {
-		// Obtener el ID del producto a eliminar desde el formulario
-	    int productoId = Integer.parseInt(request.getParameter("productoId"));
-
-	    // Obtener la lista del carrito desde la sesión
-	    ArrayList<Carrito> carrito = (ArrayList<Carrito>) request.getSession().getAttribute("carrito");
-
-	    // Verificar si el carrito no es null antes de usarlo
-	    if (carrito != null) {
-	        // Buscar el producto en el carrito y eliminarlo
-	        for (int i = 0; i < carrito.size(); i++) {
-	            if (carrito.get(i).getProducto().getId_producto() == productoId) {
-	                carrito.remove(i);
-	                break; // Puedes romper el bucle ya que encontraste el producto
-	            }
-	        }
-
-	        // Actualizar la sesión con el carrito modificado
-	        request.getSession().setAttribute("carrito", carrito);
-	    }
-
-	 // Redirigir a la página del carrito
-        response.sendRedirect("carritoCompras.jsp");
-	    }
-
-
-
-	private void añadirProductos(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		  try {
-		        int idprod = Integer.parseInt(request.getParameter("id"));
-		        int cantidad = Integer.parseInt(request.getParameter("cantidad"));
-
-		        // Validación de entrada y manejo de excepciones si es necesario
-
-		        GestionCatalogo gp = new GestionCatalogo();
-		        Producto producto = gp.buscarIDS(idprod);
-
-		        if (producto != null) {
-		            // Recuperar el carrito de compras de la sesión
-		            ArrayList<Carrito> carrito = (ArrayList<Carrito>) request.getSession().getAttribute("carrito");
-
-		            if (carrito == null) {
-		                carrito = new ArrayList<>();
-		            }
-
-		         // Verificar si el producto ya existe en el carrito
-		            boolean productoExistente = false;
-		            for (Carrito item : carrito) {
-		                if (item.getProducto().getId_producto() == idprod) {
-		                    // El producto ya existe en el carrito, actualizar la cantidad
-		                    item.setCantidad(item.getCantidad() + cantidad);
-		                    productoExistente = true;
-		                    break;
-		                }
-		            }
-
-		            if (!productoExistente) {
-		                // Agregar el producto y cantidad al carrito
-		                Carrito item = new Carrito();
-		                item.setProducto(producto);
-		                item.setCantidad(cantidad);
-		                carrito.add(item);
-		            }
-
-		            // Actualizar el carrito en la sesión
-		            request.getSession().setAttribute("carrito", carrito);
-
-		            // Redirigir a la página del carrito
-		            response.sendRedirect("carritoCompras.jsp");
-		        } else {
-		            // Producto no encontrado, mostrar mensaje de error
-		            request.setAttribute("mensaje", "El producto no se encontró");
-		            request.getRequestDispatcher("error.jsp").forward(request, response);
-		        }
-		    } catch (NumberFormatException e) {
-		        // Manejo de errores de conversión de números
-		        request.setAttribute("mensaje", "Error en los parámetros de entrada");
-		        request.getRequestDispatcher("error.jsp").forward(request, response);
-		    } catch (Exception e) {
-		        // Manejo de otras excepciones
-		        request.setAttribute("mensaje", "Error interno en la aplicación");
-		        request.getRequestDispatcher("error.jsp").forward(request, response);
-		    }
-	}
-
-	private void listarOtros(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Otros");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarOtros = gp.listarOtros(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarOtros", listarOtros);
-
-		// redireccionando a la pagina listado
+	@SuppressWarnings("unchecked")
+	private void listar(HttpServletRequest request, HttpServletResponse response, String accion) throws ServletException, IOException {
+		Object[] listado = LISTADOS.get(accion);
+		ArrayList<Producto> productos = ((Supplier<ArrayList<Producto>>) listado[1]).get();
+		request.setAttribute("productos", productos == null ? new ArrayList<Producto>() : productos);
+		request.setAttribute("tituloCatalogo", listado[0]);
+		request.setAttribute("categoriaActual", accion);
 		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
 	}
 
-	private void listarPisco(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Pisco");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarPisco = gp.listarPisco(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarPisco", listarPisco);
-
-		// redireccionando a la pagina listado
+	/** Busca por marca, descripción o categoría, sin importar tildes ni mayúsculas. */
+	private void buscar(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		String q = request.getParameter("q") == null ? "" : request.getParameter("q").trim();
+		if (q.length() > 60) q = q.substring(0, 60);
+		ArrayList<Producto> todos = new GestionCatalogo().listaProducto();
+		ArrayList<Producto> encontrados = new ArrayList<>();
+		String buscado = normalizar(q);
+		if (todos != null) {
+			for (Producto p : todos) {
+				String texto = normalizar(p.getMarca_prod() + " " + p.getDescripcion() + " " + p.getCategoria());
+				if (buscado.isEmpty() || texto.contains(buscado)) encontrados.add(p);
+			}
+		}
+		request.setAttribute("productos", encontrados);
+		request.setAttribute("tituloCatalogo", q.isEmpty() ? "Todos los productos" : "Resultados para “" + q + "”");
+		request.setAttribute("busqueda", q);
 		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
 	}
 
-	private void listarGin(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Gin");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarGin = gp.listarGin(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarGin", listarGin);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+	private void detalle(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		Producto p = null;
+		try {
+			p = new GestionCatalogo().buscarIDS(Integer.parseInt(request.getParameter("id")));
+		} catch (NumberFormatException e) {
+			// id inválido: se muestra "producto no encontrado"
+		}
+		request.setAttribute("pro", p);
+		request.getRequestDispatcher("detalleProducto.jsp").forward(request, response);
 	}
 
-	private void listarVodka(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Vodka");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarVodka = gp.listarVodka(); 
+	private void anadir(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		int id, cantidad;
+		try {
+			id = Integer.parseInt(request.getParameter("id"));
+			cantidad = Integer.parseInt(request.getParameter("cantidad"));
+		} catch (NumberFormatException e) {
+			error(request, response, "La cantidad no es válida.");
+			return;
+		}
+		Producto producto = new GestionCatalogo().buscarIDS(id);
+		if (producto == null) {
+			error(request, response, "El producto no existe o ya no está disponible.");
+			return;
+		}
+		HttpSession sesion = request.getSession();
+		ArrayList<Carrito> carrito = PedidoServlet.carrito(sesion);
+		Carrito existente = null;
+		for (Carrito item : carrito) if (item.getProducto().getId_producto() == id) existente = item;
 
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarVodka", listarVodka);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+		int enCarrito = existente == null ? 0 : existente.getCantidad();
+		int pedido = Math.max(cantidad, 1) + enCarrito;
+		int total = Math.min(pedido, producto.getStock());
+		if (total <= 0) {
+			sesion.setAttribute("toast", "Este producto está agotado.");
+			response.sendRedirect("catalogo?btnAccion=buscarIDS&id=" + id);
+			return;
+		}
+		if (existente == null) {
+			existente = new Carrito();
+			carrito.add(existente);
+		}
+		existente.setProducto(producto); // precio y stock al día
+		existente.setCantidad(total);
+		sesion.setAttribute("carrito", carrito);
+		sesion.setAttribute("toast", total < pedido
+				? "Agregamos el máximo disponible: " + producto.getStock() + " unidades."
+				: "Agregado al carrito: " + producto.getMarca_prod());
+		response.sendRedirect("carritoCompras.jsp");
 	}
 
-	private void listarChampange(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Champange");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarChampange = gp.listarChampange(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarChampange", listarChampange);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+	private void actualizarCantidad(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		HttpSession sesion = request.getSession();
+		try {
+			int id = Integer.parseInt(request.getParameter("productoId"));
+			int cantidad = Integer.parseInt(request.getParameter("cantidad"));
+			ArrayList<Carrito> carrito = PedidoServlet.carrito(sesion);
+			for (int i = 0; i < carrito.size(); i++) {
+				Carrito item = carrito.get(i);
+				if (item.getProducto().getId_producto() != id) continue;
+				if (cantidad <= 0) carrito.remove(i);
+				else item.setCantidad(Math.min(cantidad, Math.max(item.getProducto().getStock(), 1)));
+				break;
+			}
+			sesion.setAttribute("carrito", carrito);
+		} catch (NumberFormatException e) {
+			// se ignora: el carrito queda igual
+		}
+		response.sendRedirect("carritoCompras.jsp");
 	}
 
-	private void listarRon(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Ron");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarRon = gp.listarRon(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarRon", listarRon);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+	private void eliminar(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		HttpSession sesion = request.getSession();
+		try {
+			int id = Integer.parseInt(request.getParameter("productoId"));
+			PedidoServlet.carrito(sesion).removeIf(item -> item.getProducto().getId_producto() == id);
+			sesion.setAttribute("toast", "Producto quitado del carrito.");
+		} catch (NumberFormatException e) {
+			// se ignora
+		}
+		response.sendRedirect("carritoCompras.jsp");
 	}
 
-	private void listarTequila(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Tequila");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarTequila = gp.listarTequila(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarTequila", listarTequila);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+	private void error(HttpServletRequest request, HttpServletResponse response, String mensaje) throws ServletException, IOException {
+		request.setAttribute("mensaje", mensaje);
+		request.getRequestDispatcher("error.jsp").forward(request, response);
 	}
 
-	private void listarWhisky(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Whisky");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarWhisky = gp.listarWhisky(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarWhisky", listarWhisky);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
+	private static String normalizar(String texto) {
+		return Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase();
 	}
-
-	private void listarVino(HttpServletRequest request, HttpServletResponse response)throws ServletException, IOException {
-		System.out.println("Ingreso al proceso catalogo Vino");
-		
-		GestionCatalogo gp = new GestionCatalogo();
-		ArrayList<Producto> listarVino = gp.listarVino(); 
-
-		// enviar el listado al jsp --> atributo
-		request.setAttribute("listarVino", listarVino);
-
-		// redireccionando a la pagina listado
-		request.getRequestDispatcher("catalogo.jsp").forward(request, response);
-		
-	}
-	
-	
-	private void buscarIDS(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException{
-		System.out.println("Ingreso al proceso buscar por ID");
-	    // Leer el código del producto a buscar
-	    int idprod = Integer.parseInt(request.getParameter("id"));
-
-	    // Obtener la información del producto, usando la clase GestionCatalogo
-	    GestionCatalogo gp = new GestionCatalogo();
-	    Producto p = gp.buscarIDS(idprod);
-
-	    System.out.println("ID PRO: " + idprod);
-	    System.out.println("PRODUCTO");
-	    System.out.println(p);
-
-	    // Enviar el objeto de producto como atributo a la página
-	    request.setAttribute("pro", p);
-
-	    // Reenviar a la página
-	    request.getRequestDispatcher("detalleProducto.jsp").forward(request, response);
-	}
-
-	
-
-	
-	
-	
-	/**
-	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
-	 */
-	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
-		response.getWriter().append("Served at: ").append(request.getContextPath());
-	}
-
-	/**
-	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
-	 */
-	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
-		doGet(request, response);
-	}
-
 }
