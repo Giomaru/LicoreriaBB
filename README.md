@@ -74,6 +74,6 @@ Proyecto de aprendizaje, con decisiones que hoy haría distinto:
 
 ## Equipo
 
-- **Giomar Ramírez** — [GitHub](https://github.com/Giomaru) · [LinkedIn](https://www.linkedin.com/in/giomaru/)
+- **Giomar Ramirez** — [GitHub](https://github.com/Giomaru) · [LinkedIn](https://www.linkedin.com/in/giomaru/)
 - Jackeline Garay — [Jacky2601](https://github.com/Jacky2601)
 - Manuel León — [MaGuLeon](https://github.com/MaGuLeon)
