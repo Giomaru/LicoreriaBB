@@ -1,5 +1,9 @@
 # 🍷 Licorería Big Bang
 
+**Demo en vivo:** https://licoreriabb.onrender.com · Panel: entra con el botón *Autocompletar administrador* en [Ingresar](https://licoreriabb.onrender.com/login.jsp)
+
+> En el plan gratuito de Render el servicio se duerme tras 15 minutos sin visitas: la primera carga puede tardar unos 30–60 segundos. La demo usa PostgreSQL en Aiven.
+
 Tienda online de licores con delivery en Lima Norte, hecha con **Java (Servlets y JSP) y MySQL**: catálogo con búsqueda, carrito, checkout que registra el pedido y descuenta stock, y un panel de administración con CRUD completos, indicadores y reportes.
 
 ![Java](https://img.shields.io/badge/Java-17-orange) ![Jakarta EE](https://img.shields.io/badge/Jakarta%20Servlet-6.0-blue) ![Tomcat](https://img.shields.io/badge/Tomcat-10.1-yellow) ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED)
