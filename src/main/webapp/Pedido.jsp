@@ -44,6 +44,10 @@
 		<section class="tarjeta">
 			<div class="tarjeta-cuerpo">
 				<div class="bloque-form">
+					<div class="aviso aviso-info demo-pedido">
+						<span>¿Solo quieres probar? Llena el formulario con datos ficticios.</span>
+						<button class="btn btn-claro btn-chico" type="button" data-autocompletar-pedido><%= icono("editar") %> Autocompletar datos de prueba</button>
+					</div>
 					<h3>¿Quién recibe?</h3>
 					<div class="rejilla-form dos">
 						<div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" value="<%= esc(vNombre) %>" required maxlength="50" autocomplete="given-name"></div>

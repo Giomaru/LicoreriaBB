@@ -40,7 +40,11 @@
 			</form>
 
 			<div class="demo-datos">
-				<strong>Cuentas de prueba</strong><br>
+				<strong>Cuentas de prueba</strong> · pulsa un botón y luego "Ingresar"
+				<div class="demo-botones">
+					<button class="btn btn-claro btn-chico" type="button" data-autocompletar-login data-usuario="admin@licoreriabb.pe" data-clave="admin123"><%= icono("panel") %> Autocompletar administrador</button>
+					<button class="btn btn-claro btn-chico" type="button" data-autocompletar-login data-usuario="cliente@licoreriabb.pe" data-clave="cliente1"><%= icono("usuario") %> Autocompletar cliente</button>
+				</div>
 				Administrador: <code>admin@licoreriabb.pe</code> / <code>admin123</code><br>
 				Cliente: <code>cliente@licoreriabb.pe</code> / <code>cliente1</code>
 			</div>

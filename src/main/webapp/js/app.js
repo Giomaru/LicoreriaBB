@@ -124,6 +124,42 @@
     actualizar();
   }
 
+  // ---------- Autocompletar para probar la demo ----------
+  const llenar = (input, valor) => {
+    if (!input) return;
+    input.value = valor;
+    input.classList.toggle('autocompletado', false);
+    void input.offsetWidth; // reinicia la animación
+    input.classList.toggle('autocompletado', true);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  // Ingresar: llena correo y contraseña de una cuenta de prueba; el usuario pulsa "Ingresar".
+  $$('[data-autocompletar-login]').forEach((boton) => boton.addEventListener('click', () => {
+    llenar($('#inputUsuario'), boton.dataset.usuario);
+    llenar($('#inputPassword'), boton.dataset.clave);
+    $('.acceso-caja button[type="submit"]').focus();
+  }));
+
+  // Datos de envío: un cliente ficticio para probar un pedido en segundos.
+  const demoPedido = $('[data-autocompletar-pedido]');
+  if (demoPedido) {
+    demoPedido.addEventListener('click', () => {
+      const form = demoPedido.closest('form');
+      if (!$('#nombre').value) llenar($('#nombre'), 'Cliente');
+      if (!$('#apellido').value) llenar($('#apellido'), 'De Prueba');
+      llenar($('#celular'), '900000000');
+      llenar($('#dni'), '00000000');
+      const delivery = $('input[name="metodoEntrega"][value="DELIVERY"]', form);
+      if (delivery) { delivery.checked = true; delivery.dispatchEvent(new Event('change', { bubbles: true })); }
+      const distrito = $('#distrito');
+      if (distrito && !distrito.value && distrito.options.length > 1) distrito.selectedIndex = 1;
+      llenar($('#direccion'), 'Av. Demo 123, a una cuadra del parque');
+      llenar($('#observaciones'), 'Pedido de prueba');
+      $('button[type="submit"]', form).focus();
+    });
+  }
+
   // ---------- Imprimir reportes ----------
   $$('[data-imprimir]').forEach((b) => b.addEventListener('click', () => window.print()));
 

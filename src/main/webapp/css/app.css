@@ -430,6 +430,12 @@ main { flex: 1; }
 .acceso-caja .cambiar a { color: var(--vino); font-weight: 600; }
 .demo-datos { margin-top: 20px; padding: 14px 16px; border-radius: var(--radio-sm); background: var(--dorado-suave); font-size: 0.85rem; color: #5b461b; }
 .demo-datos code { font-size: 0.82rem; background: rgb(255 255 255 / 60%); padding: 1px 6px; border-radius: 6px; }
+.demo-botones { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.demo-botones .btn { flex: 1 1 180px; background: #fff; }
+.demo-pedido { flex-wrap: wrap; justify-content: space-between; margin-bottom: 20px; }
+.demo-pedido .btn { background: #fff; }
+.campo input.autocompletado { animation: resaltar 1s ease; }
+@keyframes resaltar { from { background: var(--dorado-suave); border-color: var(--dorado); } }
 
 /* ---------- Páginas de contenido ---------- */
 .locales { display: grid; gap: 14px; padding-bottom: 56px; }
