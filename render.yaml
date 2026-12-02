@@ -1,0 +1,18 @@
+# Blueprint de Render: despliega la aplicación en vivo (plan gratuito, Docker).
+# MySQL va aparte (por ejemplo, Aiven gratis): DB_URL, DB_USER y DB_PASSWORD se
+# completan en el panel de Render al crear el servicio. La URL debe pedir SSL:
+# jdbc:mysql://HOST:PUERTO/BASE?sslMode=REQUIRED&serverTimezone=America/Lima&characterEncoding=UTF-8
+services:
+  - type: web
+    name: licoreriabb
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
