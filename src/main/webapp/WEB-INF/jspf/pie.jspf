@@ -58,6 +58,27 @@
 		</div>
 	</div>
 
-	<script src="js/app.js?v=3"></script>
+	<%
+		// WhatsApp: el número sale de la variable de entorno o de web.xml. En el detalle de un
+		// producto, el mensaje ya menciona ese producto.
+		String numeroWhatsapp = System.getenv("WHATSAPP_NUMERO");
+		if (numeroWhatsapp == null || numeroWhatsapp.isBlank()) numeroWhatsapp = application.getInitParameter("whatsapp.numero");
+		numeroWhatsapp = numeroWhatsapp == null ? "" : numeroWhatsapp.replaceAll("[^0-9]", "");
+		Object productoActual = request.getAttribute("pro");
+		String mensajeWhatsapp = productoActual instanceof Producto
+				? "Hola, Big Bang. Quiero consultar por " + ((Producto) productoActual).getMarca_prod() + " (" + ((Producto) productoActual).getDescripcion() + ")."
+				: "Hola, Big Bang. Quiero hacer un pedido.";
+		String enlaceWhatsapp = "https://wa.me/" + numeroWhatsapp + "?text=" + java.net.URLEncoder.encode(mensajeWhatsapp, "UTF-8").replace("+", "%20");
+	%>
+	<div class="flotantes">
+		<button class="flotante flotante-subir" type="button" data-subir aria-label="Volver arriba" title="Volver arriba"><%= icono("subir") %></button>
+		<% if (!numeroWhatsapp.isEmpty()) { %>
+			<a class="flotante flotante-whatsapp" href="<%= esc(enlaceWhatsapp) %>" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" title="Escríbenos por WhatsApp"><%= icono("whatsapp") %><span class="burbuja">¿Te ayudamos?</span></a>
+		<% } else { %>
+			<button class="flotante flotante-whatsapp" type="button" data-whatsapp-demo aria-label="WhatsApp (canal de demostración)" title="WhatsApp (canal de demostración)"><%= icono("whatsapp") %><span class="burbuja">¿Te ayudamos?</span></button>
+		<% } %>
+	</div>
+
+	<script src="js/app.js?v=4"></script>
 </body>
 </html>

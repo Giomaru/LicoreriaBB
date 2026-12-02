@@ -160,6 +160,34 @@
     });
   }
 
+  // ---------- Botón flotante para volver arriba ----------
+  // Aparece al bajar más de 400 px y se oculta al volver arriba.
+  const subir = $('[data-subir]');
+  if (subir) {
+    let pendiente = false;
+    const revisar = () => { subir.classList.toggle('visible', window.scrollY > 400); pendiente = false; };
+    window.addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(revisar); } }, { passive: true });
+    revisar();
+    subir.addEventListener('click', () => {
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+    });
+  }
+
+  // WhatsApp sin número configurado: se avisa que es un canal de demostración.
+  const whatsappDemo = $('[data-whatsapp-demo]');
+  if (whatsappDemo) {
+    whatsappDemo.addEventListener('click', () => {
+      $$('.toast').forEach((t) => t.parentNode.removeChild(t));
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.textContent = 'Canal de demostración: aquí se abriría el WhatsApp de la tienda.';
+      document.body.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3500);
+    });
+  }
+
   // ---------- Imprimir reportes ----------
   $$('[data-imprimir]').forEach((b) => b.addEventListener('click', () => window.print()));
 

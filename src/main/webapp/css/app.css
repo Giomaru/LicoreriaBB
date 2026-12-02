@@ -477,6 +477,48 @@ main { flex: 1; }
 .edad-caja p { color: var(--tinta-suave); margin: 10px 0 20px; }
 .edad-caja .botones { display: grid; gap: 10px; }
 
+/* ---------- Botones flotantes: WhatsApp y volver arriba ---------- */
+.flotantes {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 80;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+  pointer-events: none;
+}
+.flotante {
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px;
+  border: 0; border-radius: 999px; cursor: pointer; pointer-events: auto;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 22%); transition: transform .2s, box-shadow .2s, opacity .25s, translate .25s;
+}
+.flotante:hover { transform: scale(1.06); box-shadow: 0 14px 34px rgb(0 0 0 / 28%); }
+.flotante svg { width: 28px; height: 28px; }
+.flotante-whatsapp { background: #25d366; color: #fff; }
+.flotante-whatsapp::before {
+  /* Pulso suave para llamar la atención, sin molestar. */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: #25d366;
+  animation: pulso 2.4s ease-out infinite; z-index: -1;
+}
+.flotante .burbuja {
+  position: absolute; right: calc(100% + 10px); top: 50%;
+  padding: 7px 12px; border-radius: 999px; background: #fff; color: var(--tinta);
+  font-size: 0.82rem; font-weight: 600; white-space: nowrap; box-shadow: var(--sombra);
+  opacity: 0; translate: 6px -50%; transition: opacity .2s, translate .2s; pointer-events: none;
+}
+.flotante:hover .burbuja, .flotante:focus-visible .burbuja { opacity: 1; translate: 0 -50%; }
+.flotante-subir {
+  width: 46px; height: 46px; margin-right: 5px; background: var(--tinta); color: #fff;
+  opacity: 0; translate: 0 16px; pointer-events: none; /* oculto hasta bajar */
+}
+.flotante-subir svg { width: 22px; height: 22px; }
+.flotante-subir.visible { opacity: 1; translate: 0 0; pointer-events: auto; }
+@keyframes pulso { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(1.45); opacity: 0; } }
+@media (max-width: 600px) {
+  .flotante { width: 52px; height: 52px; }
+  .flotante-subir { width: 44px; height: 44px; margin-right: 4px; }
+  .flotante .burbuja { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .flotante-whatsapp::before { animation: none; } }
+/* El toast se centra abajo: en celular sube un poco para no quedar bajo los botones. */
+@media (max-width: 600px) { .toast { bottom: 84px; max-width: calc(100% - 100px); } }
+
 /* ---------- Toast ---------- */
 .toast {
   position: fixed; left: 50%; bottom: 20px; z-index: 90; translate: -50% 0;

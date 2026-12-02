@@ -10,6 +10,14 @@
     <welcome-file>index.jsp</welcome-file>
   </welcome-file-list>
 
+  <!-- Número del botón flotante de WhatsApp, con código de país y sin "+" (ej.: 51987654321).
+       También se puede definir con la variable de entorno WHATSAPP_NUMERO.
+       Vacío = canal de demostración: el botón avisa en vez de abrir un chat. -->
+  <context-param>
+    <param-name>whatsapp.numero</param-name>
+    <param-value></param-value>
+  </context-param>
+
   <!-- Los servlets se registran con @WebServlet en cada clase. -->
 
   <listener>
