@@ -205,8 +205,8 @@ public class GestionUsuario implements UsuarioInterface{
 			if (rs.next()) {
 			 u = new Usuario(rs.getInt("id_usuario"),
 		             		 rs.getString("nombre"),
-		             		 rs.getString("apellido_pat"),
-		             		 rs.getString("apellido_mat"),
+		             		 rs.getString("ape_paterno"),
+		             		 rs.getString("ape_materno"),
 		             		 rs.getString("usuario"),
 		             		 rs.getString("clave"),
 		             		 rs.getInt("tipoid")
@@ -244,8 +244,8 @@ public class GestionUsuario implements UsuarioInterface{
 			 u = new Usuario(
 			 rs.getInt("id_usuario"),
              rs.getString("nombre"),
-             rs.getString("apellido_pat"),
-             rs.getString("apellido_mat"),
+             rs.getString("ape_paterno"),
+             rs.getString("ape_materno"),
              rs.getString("usuario"),
              rs.getString("clave"),
              rs.getInt("tipoid")
