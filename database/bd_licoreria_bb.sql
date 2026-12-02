@@ -63,13 +63,6 @@ CREATE TABLE tb_detalle_venta (
   FOREIGN KEY (id_producto) REFERENCES tb_productos (id_producto)
 );
 
-DELIMITER $$
-CREATE PROCEDURE usp_validaAcceso (IN p_usuario VARCHAR(30), IN p_clave VARCHAR(100))
-BEGIN
-  SELECT * FROM tb_usuarios WHERE usuario = p_usuario AND clave = p_clave AND estado = 1;
-END $$
-DELIMITER ;
-
 -- Datos de ejemplo -----------------------------------------------------------
 
 INSERT INTO tb_categorias (nom_categoria) VALUES

@@ -19,7 +19,7 @@ public class GestionProducto implements ProductoInterface{
 		
 		try {
 			con = MySQLConexion8.getConexion();
-			String sql = "insert into tb_productos values (?,?,?,?,?,?,default)";
+			String sql = "insert into tb_productos (id_producto, id_categoria, marca_prod, descripcion, precio, stock) values (?,?,?,?,?,?)";
 			pst = con.prepareStatement(sql);
 			pst.setInt(1, p.getId_producto());
 			pst.setInt(2, p.getId_categoria());

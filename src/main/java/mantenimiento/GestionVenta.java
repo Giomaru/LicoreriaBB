@@ -20,7 +20,7 @@ public class GestionVenta implements VentaInterface{
 		
         try {
         	con = MySQLConexion8.getConexion();
-        	String sql = "insert into tb_venta (id_venta, fecha, nombre, apellido, celular, dni, direccion, observaciones, id_distrito, metodo_pago) values (null, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        	String sql = "insert into tb_venta (fecha, nombre, apellido, celular, dni, direccion, observaciones, id_distrito, metodo_pago) values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             pst = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             pst.setDate(1, venta.getFecha());
             pst.setString(2, venta.getNombre());

@@ -28,7 +28,7 @@ public class GestionReporte {
 		StringBuilder sql = new StringBuilder(SQL_PEDIDOS).append("WHERE 1=1 ");
 		if (desde != null) sql.append("AND v.fecha >= ? ");
 		if (hasta != null) sql.append("AND v.fecha <= ? ");
-		sql.append("GROUP BY v.id_venta ORDER BY v.id_venta DESC");
+		sql.append("GROUP BY v.id_venta, d.nom_distrito ORDER BY v.id_venta DESC");
 		ArrayList<ResumenPedido> lista = new ArrayList<>();
 		try (Connection con = MySQLConexion8.getConexion(); PreparedStatement pst = con.prepareStatement(sql.toString())) {
 			int i = 1;
@@ -45,7 +45,7 @@ public class GestionReporte {
 
 	public ArrayList<ResumenPedido> ultimosPedidos(int cantidad) {
 		ArrayList<ResumenPedido> lista = new ArrayList<>();
-		String sql = SQL_PEDIDOS + "GROUP BY v.id_venta ORDER BY v.id_venta DESC LIMIT ?";
+		String sql = SQL_PEDIDOS + "GROUP BY v.id_venta, d.nom_distrito ORDER BY v.id_venta DESC LIMIT ?";
 		try (Connection con = MySQLConexion8.getConexion(); PreparedStatement pst = con.prepareStatement(sql)) {
 			pst.setInt(1, cantidad);
 			try (ResultSet rs = pst.executeQuery()) {
@@ -59,7 +59,7 @@ public class GestionReporte {
 
 	/** Un pedido con sus líneas, para la página de confirmación. */
 	public ResumenPedido pedido(int idVenta) {
-		String sql = SQL_PEDIDOS + "WHERE v.id_venta = ? GROUP BY v.id_venta";
+		String sql = SQL_PEDIDOS + "WHERE v.id_venta = ? GROUP BY v.id_venta, d.nom_distrito";
 		try (Connection con = MySQLConexion8.getConexion(); PreparedStatement pst = con.prepareStatement(sql)) {
 			pst.setInt(1, idVenta);
 			try (ResultSet rs = pst.executeQuery()) {
@@ -77,7 +77,7 @@ public class GestionReporte {
 				+ "COALESCE(SUM(dv.cantidad), 0) AS vendidos, COALESCE(SUM(dv.subtotal), 0) AS ingresos "
 				+ "FROM tb_productos p JOIN tb_categorias c ON c.id_categoria = p.id_categoria "
 				+ "LEFT JOIN tb_detalle_venta dv ON dv.id_producto = p.id_producto "
-				+ "WHERE p.estado = 1 GROUP BY p.id_producto ORDER BY vendidos DESC, p.stock ASC";
+				+ "WHERE p.estado = 1 GROUP BY p.id_producto, c.nom_categoria ORDER BY vendidos DESC, p.stock ASC";
 		ArrayList<ResumenProducto> lista = new ArrayList<>();
 		try (Connection con = MySQLConexion8.getConexion(); PreparedStatement pst = con.prepareStatement(sql); ResultSet rs = pst.executeQuery()) {
 			while (rs.next()) {

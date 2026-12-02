@@ -21,7 +21,7 @@ public class GestionDistritoDelivery implements DistritoDeliveryInterface{
 		
 		try {
 			con = MySQLConexion8.getConexion();
-			String sql = "insert into tb_distritos values (?, ?, default)";
+			String sql = "insert into tb_distritos (id_distrito, nom_distrito) values (?, ?)";
 			pst = con.prepareStatement(sql);
 			pst.setInt(1, d.getIdDistrito());
 			pst.setString(2, d.getNombreDistrito());

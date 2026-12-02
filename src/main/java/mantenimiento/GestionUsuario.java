@@ -21,7 +21,9 @@ public class GestionUsuario implements UsuarioInterface{
 		
 		try {
 			con = MySQLConexion8.getConexion();
-			String sql = "{call usp_validaAcceso(?,?)}";
+			// Consulta parametrizada (antes un procedimiento almacenado de MySQL): funciona igual en PostgreSQL.
+			String sql = "select id_usuario, nombre, ape_paterno, ape_materno, usuario, clave, tipoid, estado "
+					+ "from tb_usuarios where usuario = ? and clave = ? and estado = 1";
 			pst = con.prepareStatement(sql);
 			pst.setString(1, usuario);
 			pst.setString(2, clave);
@@ -62,15 +64,14 @@ public class GestionUsuario implements UsuarioInterface{
 		
 		try {
 			con = MySQLConexion8.getConexion();
-			String sql = "insert into tb_usuarios values (?,?,?,?,?,?,?,default)";
+			String sql = "insert into tb_usuarios (nombre, ape_paterno, ape_materno, usuario, clave, tipoid) values (?,?,?,?,?,?)";
 			pst = con.prepareStatement(sql);
-			pst.setInt(1, u.getIdUsuario());
-			pst.setString(2, u.getNombre());
-			pst.setString(3, u.getApellidoPat());
-			pst.setString(4, u.getApellidoMat());
-			pst.setString(5, u.getUsuario());
-			pst.setString(6, u.getClave());
-			pst.setInt(7, u.getTipo());
+			pst.setString(1, u.getNombre());
+			pst.setString(2, u.getApellidoPat());
+			pst.setString(3, u.getApellidoMat());
+			pst.setString(4, u.getUsuario());
+			pst.setString(5, u.getClave());
+			pst.setInt(6, u.getTipo() == 0 ? 2 : u.getTipo()); // sin tipo = cliente
 			//pst.setInt(8, u.getEstado());
 			
 			//ejecutar 

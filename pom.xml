@@ -32,6 +32,12 @@
       <artifactId>mysql-connector-j</artifactId>
       <version>8.4.0</version>
     </dependency>
+    <!-- La demo publicada usa PostgreSQL (Aiven gratis); en local se sigue usando MySQL. -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>42.7.4</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -40,7 +46,7 @@
     <resources>
       <resource>
         <directory>database</directory>
-        <includes><include>bd_licoreria_bb.sql</include></includes>
+        <includes><include>bd_licoreria_bb.sql</include><include>bd_licoreria_bb_postgres.sql</include></includes>
       </resource>
     </resources>
     <plugins>

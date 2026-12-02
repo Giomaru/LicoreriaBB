@@ -24,7 +24,7 @@ public class MySQLConexion8 {
 	public static Connection getConexion() {
 		Connection con = null;
 		try {
-			Class.forName("com.mysql.cj.jdbc.Driver");
+			Class.forName(URL.startsWith("jdbc:postgresql:") ? "org.postgresql.Driver" : "com.mysql.cj.jdbc.Driver");
 			con = DriverManager.getConnection(URL, USER, PASSWORD);
 		} catch (ClassNotFoundException e) {
 			System.out.println("Error >> Driver no instalado: " + e.getMessage());

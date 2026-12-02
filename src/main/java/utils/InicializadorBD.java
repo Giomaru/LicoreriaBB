@@ -24,7 +24,6 @@ import jakarta.servlet.annotation.WebListener;
 @WebListener
 public class InicializadorBD implements ServletContextListener {
 
-	private static final String SCRIPT = "bd_licoreria_bb.sql";
 
 	@Override
 	public void contextInitialized(ServletContextEvent evento) {
@@ -34,8 +33,10 @@ public class InicializadorBD implements ServletContextListener {
 				return;
 			}
 			if (tieneTablas(con)) return;
-			System.out.println("InicializadorBD >> base vacía: creando esquema y datos de ejemplo...");
-			ejecutarScript(con);
+			boolean postgres = con.getMetaData().getDatabaseProductName().toLowerCase().contains("postgres");
+			String script = postgres ? "bd_licoreria_bb_postgres.sql" : "bd_licoreria_bb.sql";
+			System.out.println("InicializadorBD >> base vacía: creando esquema y datos con " + script + "...");
+			ejecutarScript(con, script);
 			System.out.println("InicializadorBD >> listo.");
 		} catch (Exception e) {
 			System.out.println("InicializadorBD >> no se pudo inicializar la base: " + e.getMessage());
@@ -43,10 +44,13 @@ public class InicializadorBD implements ServletContextListener {
 	}
 
 	private boolean tieneTablas(Connection con) throws Exception {
-		try (Statement st = con.createStatement();
-				ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()")) {
-			return rs.next() && rs.getInt(1) > 0;
+		// tb_productos en minúsculas (PostgreSQL) o como venga (MySQL): basta con que exista.
+		for (String nombre : new String[] { "tb_productos", "TB_PRODUCTOS" }) {
+			try (ResultSet rs = con.getMetaData().getTables(con.getCatalog(), null, nombre, new String[] { "TABLE" })) {
+				if (rs.next()) return true;
+			}
 		}
+		return false;
 	}
 
 	/**
@@ -54,9 +58,9 @@ public class InicializadorBD implements ServletContextListener {
 	 * DELIMITER del procedimiento almacenado y se salta CREATE DATABASE / USE,
 	 * porque la base ya viene elegida en DB_URL.
 	 */
-	private void ejecutarScript(Connection con) throws Exception {
-		InputStream entrada = InicializadorBD.class.getClassLoader().getResourceAsStream(SCRIPT);
-		if (entrada == null) throw new IllegalStateException("No se encontró " + SCRIPT + " dentro de la aplicación");
+	private void ejecutarScript(Connection con, String script) throws Exception {
+		InputStream entrada = InicializadorBD.class.getClassLoader().getResourceAsStream(script);
+		if (entrada == null) throw new IllegalStateException("No se encontró " + script + " dentro de la aplicación");
 
 		try (BufferedReader lector = new BufferedReader(new InputStreamReader(entrada, StandardCharsets.UTF_8));
 				Statement st = con.createStatement()) {

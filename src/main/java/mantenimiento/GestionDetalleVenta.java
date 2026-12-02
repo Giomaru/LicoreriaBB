@@ -20,7 +20,7 @@ public class GestionDetalleVenta implements DetalleVentaInterface {
 
 		try {
 			con = MySQLConexion8.getConexion();
-			String sql = "INSERT INTO tb_detalle_venta (id_detalleVenta, id_venta, id_producto, cantidad, subtotal) VALUES (null, ?, ?, ?, ?)";
+			String sql = "INSERT INTO tb_detalle_venta (id_venta, id_producto, cantidad, subtotal) VALUES (?, ?, ?, ?)";
 			pst = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
 			pst.setInt(1, detalleVenta.getId_venta());

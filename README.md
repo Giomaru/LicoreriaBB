@@ -49,7 +49,8 @@ src/main/
     ├── *.jsp           → vistas
     ├── css/app.css     → sistema de diseño
     └── js/app.js       → interacciones, sin dependencias
-database/bd_licoreria_bb.sql → esquema, procedimiento almacenado y datos de ejemplo
+database/bd_licoreria_bb.sql           → esquema y datos de ejemplo (MySQL)
+database/bd_licoreria_bb_postgres.sql  → el mismo esquema para PostgreSQL
 ```
 
 ### Decisiones técnicas
@@ -57,10 +58,11 @@ database/bd_licoreria_bb.sql → esquema, procedimiento almacenado y datos de ej
 - **Pedido en una sola transacción** (`GestionPedido`): inserta la venta y su detalle, y descuenta el stock con `UPDATE … WHERE stock >= ?`. Si un producto se quedó sin stock mientras el cliente compraba, se hace *rollback* y no queda nada a medias.
 - **Post/Redirect/Get** en el checkout y el login: recargar la página no duplica el pedido ni reenvía la contraseña.
 - **Panel protegido por un filtro** (`FiltroAdmin`): las páginas y los servlets de administración exigen una sesión de tipo administrador, y no se guardan en la caché del navegador.
-- **Sin inyección SQL ni XSS:** todas las consultas usan `PreparedStatement`, el login usa un procedimiento almacenado y todo texto que viene de la base se escapa antes de pintarlo.
+- **Sin inyección SQL ni XSS:** todas las consultas usan `PreparedStatement` (también el login) y todo texto que viene de la base se escapa antes de pintarlo.
 - **Vistas sin duplicación:** la cabecera, el pie y el marco del panel son fragmentos `.jspf` incluidos en cada página. Antes estaban copiados en las 17 páginas.
 - **Errores controlados:** páginas propias para 404 y 500; nunca aparece la pantalla técnica de Tomcat.
-- **Lista para un MySQL administrado:** si la base está vacía, la app crea sola el esquema y los datos (`InicializadorBD`).
+- **Funciona con MySQL o PostgreSQL:** SQL portable (columnas explícitas, `GROUP BY` completo, sin procedimientos almacenados). En local usa MySQL con Docker; la demo publicada usa PostgreSQL. La app detecta qué base tiene.
+- **Se instala sola:** si la base está vacía, crea el esquema y los datos con el script que corresponde (`InicializadorBD`).
 
 ## Ejecutar
 
@@ -81,10 +83,10 @@ Abre http://localhost:8080. Docker levanta MySQL con el esquema y datos de ejemp
 
 ### Publicarla
 
-`render.yaml` la despliega en Render (plan gratuito, Docker). MySQL va aparte, por ejemplo en Aiven gratis. Al arrancar, si la base de `DB_URL` está vacía, la app crea las tablas, el procedimiento y los datos de ejemplo. En Render solo se completan `DB_URL`, `DB_USER` y `DB_PASSWORD`; la URL debe pedir SSL:
+`render.yaml` la despliega en Render (plan gratuito, Docker). La base va aparte: PostgreSQL gratis de Aiven (también sirve un MySQL). Al arrancar, si la base de `DB_URL` está vacía, la app crea las tablas y los datos de ejemplo. En Render solo se completan `DB_URL`, `DB_USER` y `DB_PASSWORD`; la URL debe pedir SSL:
 
 ```
-jdbc:mysql://HOST:PUERTO/defaultdb?sslMode=REQUIRED&serverTimezone=America/Lima&characterEncoding=UTF-8
+jdbc:postgresql://HOST:PUERTO/defaultdb?sslmode=require
 ```
 
 ## Historia del proyecto
