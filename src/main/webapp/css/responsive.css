@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Diseño adaptable (celular, tablet y PC)
+   Se carga después de mis_estilos.css y solo corrige tamaños y distribución:
+   colores, tipografía e identidad visual se mantienen.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; margin: 0; }
+img { max-width: 100%; }
+
+/* --- Encabezado ---------------------------------------------------------- */
+.header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 8px clamp(12px, 3vw, 32px);
+}
+.logo-container { flex: 0 0 auto; }
+.logo { width: auto; height: clamp(56px, 9vw, 100px); margin-left: 0; object-fit: contain; }
+.locations-container a, .login-container a, #ingreso1 {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: clamp(14px, 1.6vw, 20px); text-decoration: none;
+}
+.locations-container { margin-left: auto; }
+.search-container { margin: 0; flex: 1 1 200px; min-width: 0; max-width: 420px; }
+.search { width: 100%; max-width: 100%; min-width: 0; }
+#ingresado1 p { margin: 4px 0; }
+
+/* Menú principal */
+.navbar, .navbarra { z-index: 50; }
+.navbar ul, .navbarra ul {
+  flex-wrap: wrap; justify-content: center;
+  gap: 6px 28px; margin: 0; padding: 6px 8px;
+}
+.navbar a { font-size: clamp(16px, 2.2vw, 25px); white-space: nowrap; }
+
+/* Barra de categorías de la carta: se desliza en horizontal en pantallas chicas */
+.navbarra ul { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; max-width: 100%; }
+.navbarra ul::-webkit-scrollbar { display: none; }
+.navbarra li { flex: 0 0 auto; margin: 0; }
+.categoriacat { width: clamp(72px, 11vw, 140px); height: auto; display: block; }
+
+/* Banner */
+.panel { margin: 0; }
+.panel-image { display: block; width: 100%; height: clamp(180px, 34vw, 420px); max-height: none; object-fit: cover; }
+
+/* --- Rejillas de productos (inicio y carta) ------------------------------ */
+.indexh1s { font-size: clamp(28px, 5vw, 50px); padding: clamp(18px, 4vw, 30px) 12px; margin: 0; }
+
+.cuadros2, .cuadros2carta, .card-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 300px));
+  justify-content: center;
+  gap: clamp(16px, 2.5vw, 28px);
+  align-items: stretch;
+  max-width: 1240px;
+  margin: 0 auto 30px;
+  padding: 10px clamp(14px, 3vw, 32px);
+}
+.cuadros2carta > br, .card-container > br { display: none; }
+
+.cuadro3, .cuadrocarta, .card {
+  width: auto; height: auto; margin: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: 28px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Imágenes de producto: mismo tamaño en todas las tarjetas, sin deformarse */
+.pollo1, .imagenproducto {
+  display: block; width: 100%; height: auto; margin: 0 0 12px;
+  aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px;
+}
+
+.cuadro3 p, .cuadrocarta p, .card p { margin: 6px 0; overflow-wrap: anywhere; }
+.texto4, .nombre { font-size: clamp(18px, 2vw, 22px); margin: 6px 0; overflow-wrap: anywhere; }
+.precio { margin: auto 0 0; padding-top: 10px; }
+.card .buttons, .cuadrocarta .buttons { margin: 14px 0 0; }
+.card br, .cuadrocarta br, .cuadro3 br { display: none; }
+
+.buy-button, .view-more-button, .buy-button4, .pedido-button {
+  min-height: 44px; font-size: clamp(16px, 1.8vw, 20px); margin: 0;
+}
+
+/* --- Detalle de producto -------------------------------------------------- */
+.cuadros3carta { padding: 0 clamp(12px, 3vw, 32px); }
+.cuadrocarta3 { height: auto; min-height: 0; gap: 24px; align-items: center; flex-wrap: wrap; }
+.imagenproducto3 { flex: 1 1 320px; width: 100%; max-width: 560px; height: auto; aspect-ratio: 4 / 3; margin: 0 auto; border-radius: 16px; }
+.cuadrito3 { flex: 1 1 320px; width: auto; }
+.nombre3 { font-size: clamp(26px, 4vw, 40px); }
+
+/* --- Pedido y canasta ----------------------------------------------------- */
+.cuadrocanasta4 { width: min(92%, 1000px); height: auto; flex-wrap: wrap; gap: 16px; }
+.imagenproducto4 { width: min(100%, 320px); height: auto; margin: 0 auto; object-fit: cover; }
+.cuadrito4 { flex: 1 1 260px; width: auto; }
+.pedido-container { width: min(94%, 1100px); height: auto; }
+.pedido-form { flex-wrap: wrap; gap: 16px; }
+.form-column { flex: 1 1 280px; min-width: 0; }
+.form-column input, .form-column select, .form-column textarea { width: 100%; max-width: 100%; }
+
+/* --- Formularios, reportes y tablas -------------------------------------- */
+#login, #registro, #reporte, #mante { width: min(92%, 640px); margin-left: auto; margin-right: auto; }
+#mante { width: min(96%, 1200px); }
+.fechas { flex-wrap: wrap; gap: 10px; }
+.fechas input[type="date"] { width: auto; flex: 1 1 140px; }
+table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.formulariologin { padding: clamp(18px, 4vw, 40px); max-width: 100%; }
+.form-column input { padding: 12px 14px; }
+main.container1 { max-width: 100%; padding: 0 clamp(10px, 3vw, 24px); }
+main.container1::after { content: ""; display: block; clear: both; }
+
+/* --- Sobre nosotros, locales y botones "Regresar" ------------------------ */
+.texto2 { margin-left: clamp(16px, 8vw, 150px); margin-right: clamp(16px, 8vw, 150px); }
+.parrafo1 { margin: 30px clamp(16px, 8vw, 150px) 50px; }
+.regreso1, .regreso2, .regreso3, .botones3 {
+  padding: clamp(16px, 3vw, 30px) clamp(14px, 6vw, 150px);
+  margin: clamp(24px, 4vw, 50px) auto;
+  max-width: 100%;
+}
+.view-more-button2 { padding: 14px clamp(20px, 5vw, 50px); max-width: 100%; }
+.cuadros2 iframe, iframe { max-width: 100%; }
+
+/* --- Pie de página -------------------------------------------------------- */
+.footer-container { flex-wrap: wrap; gap: 16px 48px; font-size: clamp(15px, 1.6vw, 20px); }
+.logofooter { height: clamp(90px, 14vw, 180px); width: auto; }
+.redes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.disclaimer-text { padding: 0 12px; }
+
+/* Títulos largos y totales: nunca más anchos que la pantalla */
+h1, h2, h3 { overflow-wrap: break-word; }
+#mantenimiento h1, #mantenimiento h2, #mante h1, #mante h2, #login h1, #registro h1, #reporte h1, .usuarioh1 {
+  font-size: clamp(22px, 6vw, 40px); overflow-wrap: anywhere;
+}
+.totalcanasta { width: auto; max-width: 100%; margin-left: clamp(0px, 3vw, 30px); margin-right: clamp(0px, 3vw, 30px); font-size: clamp(22px, 4vw, 40px); }
+
+/* --- Tablet ---------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .cuadrocarta3 { flex-direction: column; text-align: center; padding: 16px; }
+  .cuadrito3, .cuadrito4 { width: 100%; margin: 0; flex-basis: auto; }
+  .cuadrito3 form, .cuadrito3 input, .cuadrito3 select { max-width: 100%; }
+  .buttons3, .bloque4, .bloque41 { flex-wrap: wrap; justify-content: center; }
+  /* Mantenimiento: formulario y tabla uno debajo del otro */
+  section.container1[style] { width: 100% !important; float: none !important; }
+}
+
+/* --- Celular --------------------------------------------------------------- */
+@media (max-width: 600px) {
+  .header { justify-content: center; text-align: center; }
+  .logo-container { flex-basis: 100%; display: flex; justify-content: center; }
+  .locations-container { margin-left: 0; }
+  .footer-container { flex-direction: column; text-align: center; }
+  .contact-bar { text-align: center; }
+  .buy-button, .view-more-button { width: 100%; }
+  .cuadros2, .cuadros2carta, .card-container { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Licorería: tarjetas de botellas, mantenimiento y carrito
+   ========================================================================== */
+.barraProducto { z-index: 50; }
+.barraProducto ul { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; max-width: 100%; margin: 0 auto; padding: 6px 8px; gap: 6px 24px; }
+.barraProducto ul::-webkit-scrollbar { display: none; }
+.barraProducto li { flex: 0 0 auto; margin: 0; }
+
+.filatragos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 250px));
+  justify-content: center;
+  gap: clamp(14px, 2.5vw, 28px);
+  max-width: 1300px;
+  margin: 0 auto 30px;
+  padding: 16px clamp(12px, 3vw, 32px);
+}
+.divtraguito {
+  width: auto; height: auto; margin: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(12px, 2vw, 18px);
+  overflow: hidden;
+}
+/* Las botellas se muestran completas (contain), todas del mismo alto */
+.imgtrago { display: block; width: 100%; height: clamp(170px, 22vw, 230px); margin: 0 0 10px; object-fit: contain; }
+.divtraguito h2, .divtraguito h3, .divtraguito p { overflow-wrap: anywhere; }
+.divtraguito .marca { font-size: clamp(16px, 1.6vw, 20px); }
+.buttonslicor { margin: auto 0 0; padding-top: 10px; }
+.buy-buttonlicor { min-height: 44px; margin: 0; }
+
+#mantenimiento { width: min(96%, 1200px); margin: 2% auto 0; }
+.container1 { margin: 15px clamp(10px, 4vw, 50px); max-width: 100%; }
+.botonesmantenimiento { margin: 20px clamp(10px, 6vw, 80px); display: flex; flex-wrap: wrap; gap: 10px; }
+.products-carrito { gap: 16px; justify-content: center; }
+.products-carrito > * { max-width: 100%; }
+.realizado h1 { margin: clamp(40px, 10vw, 150px) clamp(16px, 7vw, 100px); font-size: clamp(24px, 4vw, 40px); }
+
+@media (max-width: 600px) {
+  .filatragos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .imgtrago { height: 160px; }
+  .buy-buttonlicor { width: 100%; padding: 10px 8px; font-size: 15px; }
+}
+
+/* En la licorería, "categoriacat" son enlaces de texto, no imágenes */
+.barraProducto .categoriacat {
+  width: auto; height: auto; display: inline-block; white-space: nowrap;
+  padding: 10px 6px; font-size: clamp(16px, 1.9vw, 22px);
+}
+.filatragos > br { display: none; }
+.divtraguito .categoria { font-size: clamp(13px, 1.4vw, 16px); text-transform: uppercase; letter-spacing: .06em; opacity: .7; margin: 4px 0 2px; }
+.divtraguito h3, .divtraguito p { font-size: clamp(14px, 1.5vw, 17px); }
+
+@media (max-width: 600px) {
+  .barraProducto ul { gap: 4px 18px; padding: 2px 10px; }
+  .divtraguito .marca { font-size: 15px; }
+  .divtraguito h3, .divtraguito p { font-size: 13px; }
+  .divtraguito .precio, .divtraguito h2[class*="precio"] { font-size: 18px; }
+}
+.filatragos { align-items: stretch; }

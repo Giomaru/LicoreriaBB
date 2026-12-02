@@ -12,7 +12,7 @@ import java.sql.SQLException;
 public class MySQLConexion8 {
 
 	private static final String URL = env("DB_URL",
-			"jdbc:mysql://localhost:3306/BD_LICORERIA_BB?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Lima");
+			"jdbc:mysql://localhost:3306/BD_LICORERIA_BB?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=America/Lima&characterEncoding=UTF-8");
 	private static final String USER = env("DB_USER", "root");
 	private static final String PASSWORD = env("DB_PASSWORD", "");
 

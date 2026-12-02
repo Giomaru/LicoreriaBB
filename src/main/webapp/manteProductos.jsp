@@ -9,6 +9,8 @@
 	<title>Mantenimiento Productos</title>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css">
 	<link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="css/responsive.css">
 </head>
 <body>
 <header class="header">

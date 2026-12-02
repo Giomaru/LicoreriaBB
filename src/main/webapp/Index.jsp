@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <title>Licorería Big Bang</title>
     <link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="css/responsive.css">
 </head>
 <body>
 <header class="header">
@@ -215,11 +217,11 @@
         var ingresadoDiv = document.getElementById("ingresado1");
 
         if (userLoggedIn) {
-            ingresoLink.style.display = "none";
-            ingresadoDiv.style.display = "block";
+            if (ingresoLink) ingresoLink.style.display = "none";
+            if (ingresadoDiv) ingresadoDiv.style.display = "block";
         } else {
-            ingresoLink.style.display = "block";
-            ingresadoDiv.style.display = "none";
+            if (ingresoLink) ingresoLink.style.display = "block";
+            if (ingresadoDiv) ingresadoDiv.style.display = "none";
         }
     });
 </script>

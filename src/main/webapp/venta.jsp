@@ -9,6 +9,8 @@
     <meta charset="UTF-8">
     <title>Pedido</title>
     <link rel="stylesheet" type="text/css" href="css/mis_estilos.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="css/responsive.css">
 </head>
 <body>
 <header class="header">
